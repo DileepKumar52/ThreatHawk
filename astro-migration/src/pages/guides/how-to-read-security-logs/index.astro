@@ -1,0 +1,986 @@
+---
+import GuideLayout from "../../../layouts/GuideLayout.astro";
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "How to Read Security Logs: A Beginner's Guide to Log Analysis",
+  "description": "A practical guide to understanding security logs, suspicious patterns, failed login activity and SOC analysis workflows.",
+  "author": {
+    "@type": "Organization",
+    "name": "ThreatHawk"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ThreatHawk",
+    "url": "https://threathawk.net/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://threathawk.net/guides/how-to-read-security-logs/"
+  },
+  "datePublished": "2026-08-13",
+  "dateModified": "2026-08-13"
+};
+---
+
+<GuideLayout
+  title="How to Read Security Logs: A Beginner's Guide to Log Analysis | ThreatHawk"
+  titleHtml="How to Read Security Logs <span> A Beginner's Guide to Log Analysis </span>"
+  description="Learn how to read security logs, understand timestamps, IP addresses, failed logins, HTTP status codes, suspicious patterns and common indicators used in SOC analysis."
+  canonicalUrl="https://threathawk.net/guides/how-to-read-security-logs/"
+  category="SOC &amp; Log Analysis"
+  readTime="10 min read"
+  publishDate="August 13, 2026"
+  updateDate="August 13, 2026"
+  breadcrumbCategory="SOC &amp; Log Analysis"
+  intro="Security logs record what happened inside systems, applications, networks and user accounts. Learning how to read them is one of the most useful foundations for SOC analysts, incident responders and anyone investigating suspicious activity."
+  schema={schema}
+>
+  <div slot="toc" class="toc-card">
+<span class="toc-label">
+                        On this page
+                    </span>
+
+
+                    <nav aria-label="Table of contents">
+
+                        <a href="#quick-answer">
+                            Quick answer
+                        </a>
+
+                        <a href="#what-is-log">
+                            1. What is a security log?
+                        </a>
+
+                        <a href="#why-logs-matter">
+                            2. Why logs matter
+                        </a>
+
+                        <a href="#log-types">
+                            3. Common log types
+                        </a>
+
+                        <a href="#timestamps">
+                            4. Understand timestamps
+                        </a>
+
+                        <a href="#ip-addresses">
+                            5. Read IP activity
+                        </a>
+
+                        <a href="#failed-logins">
+                            6. Failed login attempts
+                        </a>
+
+                        <a href="#web-logs">
+                            7. Web and HTTP logs
+                        </a>
+
+                        <a href="#patterns">
+                            8. Recognize suspicious patterns
+                        </a>
+
+                        <a href="#ioc">
+                            9. Indicators of compromise
+                        </a>
+
+                        <a href="#soc-workflow">
+                            10. SOC investigation workflow
+                        </a>
+
+                        <a href="#log-analyzer">
+                            Analyze logs
+                        </a>
+
+                        <a href="#faq">
+                            FAQ
+                        </a>
+
+                    </nav>
+  </div>
+
+<!-- Quick answer -->
+
+                <section
+                    class="article-section"
+                    id="quick-answer"
+                >
+
+                    <div class="quick-answer-box">
+
+                        <span class="box-label">
+                            Quick Answer
+                        </span>
+
+                        <h2>
+                            How do you read a security log?
+                        </h2>
+
+                        <p>
+                            Start by identifying the timestamp, event type,
+                            source, user, IP address, severity and action.
+                            Then compare related events to understand what
+                            happened before and after the suspicious activity.
+                        </p>
+
+                        <p>
+                            A single log entry rarely tells the whole story.
+                            Log analysis is usually about recognizing patterns
+                            across multiple events.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 1 -->
+
+                <section
+                    class="article-section"
+                    id="what-is-log"
+                >
+
+                    <span class="section-number">
+                        01
+                    </span>
+
+                    <h2>
+                        What is a security log?
+                    </h2>
+
+                    <p>
+                        A log is a record generated when a system,
+                        application, device or service performs an action or
+                        observes an event.
+                    </p>
+
+                    <p>
+                        Security analysts use these records to reconstruct
+                        activity and identify behavior that may indicate a
+                        security incident.
+                    </p>
+
+
+                    <div class="url-example safe-example">
+
+                        <span class="example-label">
+                            Simplified event
+                        </span>
+
+                        <code>
+                            2026-08-13 14:22:08 | LOGIN_FAILED | user=admin | src=192.0.2.18
+                        </code>
+
+                    </div>
+
+
+                    <p>
+                        This single entry already gives an analyst several
+                        useful fields: time, event type, username and source
+                        address.
+                    </p>
+
+                </section>
+
+
+                <!-- 2 -->
+
+                <section
+                    class="article-section"
+                    id="why-logs-matter"
+                >
+
+                    <span class="section-number">
+                        02
+                    </span>
+
+                    <h2>
+                        Why security logs matter
+                    </h2>
+
+                    <p>
+                        Security incidents often leave traces across several
+                        systems. Logs help investigators connect those traces.
+                    </p>
+
+
+                    <ul class="article-list">
+
+                        <li>
+                            Detect suspicious login behavior.
+                        </li>
+
+                        <li>
+                            Trace access to sensitive resources.
+                        </li>
+
+                        <li>
+                            Identify malicious IP addresses.
+                        </li>
+
+                        <li>
+                            Investigate malware or command execution.
+                        </li>
+
+                        <li>
+                            Reconstruct the timeline of an incident.
+                        </li>
+
+                    </ul>
+
+
+                    <div class="info-box">
+
+                        <strong>
+                            Context matters.
+                        </strong>
+
+                        <p>
+                            An isolated event may be harmless. A sequence of
+                            unusual events may reveal a much larger problem.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 3 -->
+
+                <section
+                    class="article-section"
+                    id="log-types"
+                >
+
+                    <span class="section-number">
+                        03
+                    </span>
+
+                    <h2>
+                        Common types of security logs
+                    </h2>
+
+                    <p>
+                        Analysts encounter logs from many different sources.
+                        Each source reveals a different part of system activity.
+                    </p>
+
+
+                    <div class="comparison-grid">
+
+                        <div>
+
+                            <span class="comparison-title">
+                                Authentication
+                            </span>
+
+                            <code>
+                                Login activity
+                            </code>
+
+                            <p>
+                                Successful and failed logins.
+                            </p>
+
+                        </div>
+
+
+                        <div>
+
+                            <span class="comparison-title">
+                                Network
+                            </span>
+
+                            <code>
+                                Connections
+                            </code>
+
+                            <p>
+                                Source, destination and ports.
+                            </p>
+
+                        </div>
+
+
+                        <div>
+
+                            <span class="comparison-title">
+                                Web
+                            </span>
+
+                            <code>
+                                HTTP requests
+                            </code>
+
+                            <p>
+                                Paths, responses and clients.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <p>
+                        Other common sources include endpoint logs, DNS logs,
+                        firewall events, cloud audit logs, application logs and
+                        antivirus or EDR alerts.
+                    </p>
+
+                </section>
+
+
+                <!-- 4 -->
+
+                <section
+                    class="article-section"
+                    id="timestamps"
+                >
+
+                    <span class="section-number">
+                        04
+                    </span>
+
+                    <h2>
+                        Understand timestamps first
+                    </h2>
+
+                    <p>
+                        Time is one of the most important fields in any
+                        investigation because analysts use timestamps to build
+                        an incident timeline.
+                    </p>
+
+                    <p>
+                        Always check whether the log uses local time, UTC or
+                        another configured timezone.
+                    </p>
+
+
+                    <div class="url-example">
+
+                        <span class="example-label">
+                            Example
+                        </span>
+
+                        <code>
+                            2026-08-13T09:15:42Z
+                        </code>
+
+                    </div>
+
+
+                    <p>
+                        The <strong>Z</strong> suffix commonly indicates UTC.
+                        Mixing timestamps from different timezones without
+                        normalizing them can make an investigation appear out
+                        of order.
+                    </p>
+
+                </section>
+
+
+                <!-- 5 -->
+
+                <section
+                    class="article-section"
+                    id="ip-addresses"
+                >
+
+                    <span class="section-number">
+                        05
+                    </span>
+
+                    <h2>
+                        Read IP addresses and user activity
+                    </h2>
+
+                    <p>
+                        IP addresses help analysts understand where an event
+                        originated and where traffic was going.
+                    </p>
+
+
+                    <div class="url-breakdown">
+
+                        <code>
+                            LOGIN_SUCCESS user=alex src=203.0.113.44 dst=10.0.0.12
+                        </code>
+
+                        <div class="url-parts">
+
+                            <span>
+                                <strong>User:</strong>
+                                alex
+                            </span>
+
+                            <span>
+                                <strong>Source:</strong>
+                                203.0.113.44
+                            </span>
+
+                            <span>
+                                <strong>Destination:</strong>
+                                10.0.0.12
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <p>
+                        Analysts compare IP activity with normal user behavior,
+                        geographic expectations, previous events and threat
+                        intelligence.
+                    </p>
+
+                </section>
+
+
+                <!-- 6 -->
+
+                <section
+                    class="article-section"
+                    id="failed-logins"
+                >
+
+                    <span class="section-number">
+                        06
+                    </span>
+
+                    <h2>
+                        Investigate failed login attempts
+                    </h2>
+
+                    <p>
+                        A few failed logins are normal. Large numbers of
+                        failures or unusual patterns deserve more attention.
+                    </p>
+
+
+                    <div class="url-example danger-example">
+
+                        <span class="example-label">
+                            Suspicious pattern
+                        </span>
+
+                        <code>
+                            250 failed login attempts from one source IP in 3 minutes
+                        </code>
+
+                    </div>
+
+
+                    <p>
+                        Analysts may investigate whether the activity resembles
+                        brute force, password spraying, credential stuffing or
+                        a legitimate user repeatedly entering the wrong
+                        password.
+                    </p>
+
+
+                    <div class="tip-box">
+
+                        <span class="box-label">
+                            ThreatHawk Tip
+                        </span>
+
+                        <p>
+                            Look at what happens after the failures. A
+                            successful login immediately following many failed
+                            attempts can be especially important.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 7 -->
+
+                <section
+                    class="article-section"
+                    id="web-logs"
+                >
+
+                    <span class="section-number">
+                        07
+                    </span>
+
+                    <h2>
+                        Read web and HTTP logs
+                    </h2>
+
+                    <p>
+                        Web server logs often record the requested path, client
+                        address, request method, status code and user agent.
+                    </p>
+
+
+                    <div class="url-example">
+
+                        <span class="example-label">
+                            Simplified web log
+                        </span>
+
+                        <code>
+                            203.0.113.55 GET /admin/login 401
+                        </code>
+
+                    </div>
+
+
+                    <p>
+                        The HTTP status code provides an immediate clue about
+                        the result.
+                    </p>
+
+
+                    <ul class="article-list">
+
+                        <li>
+                            <strong>200:</strong> request succeeded.
+                        </li>
+
+                        <li>
+                            <strong>301 / 302:</strong> redirect.
+                        </li>
+
+                        <li>
+                            <strong>401:</strong> authentication required or failed.
+                        </li>
+
+                        <li>
+                            <strong>403:</strong> access forbidden.
+                        </li>
+
+                        <li>
+                            <strong>404:</strong> resource not found.
+                        </li>
+
+                        <li>
+                            <strong>500:</strong> server-side error.
+                        </li>
+
+                    </ul>
+
+                </section>
+
+
+                <!-- 8 -->
+
+                <section
+                    class="article-section"
+                    id="patterns"
+                >
+
+                    <span class="section-number">
+                        08
+                    </span>
+
+                    <h2>
+                        Recognize suspicious patterns
+                    </h2>
+
+                    <p>
+                        SOC analysts rarely investigate events based only on
+                        one field. They look for combinations of activity that
+                        differ from normal behavior.
+                    </p>
+
+
+                    <ul class="article-list">
+
+                        <li>
+                            Repeated failed authentication.
+                        </li>
+
+                        <li>
+                            Access at unusual times.
+                        </li>
+
+                        <li>
+                            One account logging in from several distant IPs.
+                        </li>
+
+                        <li>
+                            Sudden privilege changes.
+                        </li>
+
+                        <li>
+                            Requests for sensitive or administrative paths.
+                        </li>
+
+                        <li>
+                            Large bursts of outbound connections.
+                        </li>
+
+                    </ul>
+
+
+                    <p>
+                        The value comes from connecting these events into a
+                        coherent story.
+                    </p>
+
+                </section>
+
+
+                <!-- 9 -->
+
+                <section
+                    class="article-section"
+                    id="ioc"
+                >
+
+                    <span class="section-number">
+                        09
+                    </span>
+
+                    <h2>
+                        Look for indicators of compromise
+                    </h2>
+
+                    <p>
+                        Indicators of compromise, often shortened to IOCs, are
+                        observable values associated with potentially
+                        malicious activity.
+                    </p>
+
+
+                    <ul class="article-list">
+
+                        <li>
+                            Suspicious IP addresses.
+                        </li>
+
+                        <li>
+                            Malicious domains.
+                        </li>
+
+                        <li>
+                            File hashes.
+                        </li>
+
+                        <li>
+                            Unusual URLs.
+                        </li>
+
+                        <li>
+                            Unexpected process or file names.
+                        </li>
+
+                    </ul>
+
+
+                    <div class="info-box">
+
+                        <strong>
+                            An IOC is evidence, not automatic proof.
+                        </strong>
+
+                        <p>
+                            Analysts should validate indicators in context
+                            rather than treating every matching value as a
+                            confirmed compromise.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 10 -->
+
+                <section
+                    class="article-section"
+                    id="soc-workflow"
+                >
+
+                    <span class="section-number">
+                        10
+                    </span>
+
+                    <h2>
+                        How SOC analysts investigate logs
+                    </h2>
+
+                    <p>
+                        A basic investigation often follows a repeatable
+                        workflow.
+                    </p>
+
+
+                    <ol class="article-list numbered-list">
+
+                        <li>
+                            Identify the alert or suspicious event.
+                        </li>
+
+                        <li>
+                            Confirm the affected user, host or service.
+                        </li>
+
+                        <li>
+                            Review events before and after the alert.
+                        </li>
+
+                        <li>
+                            Extract relevant IP addresses, domains and hashes.
+                        </li>
+
+                        <li>
+                            Compare the activity with expected behavior.
+                        </li>
+
+                        <li>
+                            Determine severity and possible impact.
+                        </li>
+
+                        <li>
+                            Document findings and recommended action.
+                        </li>
+
+                    </ol>
+
+
+                    <p>
+                        More advanced investigations may correlate data across
+                        SIEM platforms, endpoint tools, identity systems,
+                        network telemetry and threat intelligence.
+                    </p>
+
+                </section>
+
+
+                <!-- Analyzer -->
+
+                <section
+                    class="article-section"
+                    id="log-analyzer"
+                >
+
+                    <span class="section-number">
+                        Tool
+                    </span>
+
+                    <h2>
+                        Analyze logs with ThreatHawk
+                    </h2>
+
+                    <p>
+                        Reading individual entries manually is useful for
+                        learning, but larger datasets quickly become difficult
+                        to review line by line.
+                    </p>
+
+                    <p>
+                        Automated analysis can help surface severity,
+                        suspicious patterns and recurring indicators.
+                    </p>
+
+
+                    <div class="tool-cta-card">
+
+                        <div>
+
+                            <span class="section-label">
+                                ThreatHawk Tool
+                            </span>
+
+                            <h3>
+                                Inspect security logs directly in your browser.
+                            </h3>
+
+                            <p>
+                                ThreatHawk Log Analysis can process supported
+                                log data, highlight severity, summarize
+                                suspicious activity and extract indicators such
+                                as IP addresses for faster investigation.
+                            </p>
+
+                        </div>
+
+
+                        <a
+                            href="/tools/log-analyzer/"
+                            class="primary-button"
+                        >
+                            Open Log Analysis
+                            <span>→</span>
+                        </a>
+
+                    </div>
+
+                </section>
+
+
+                <!-- Final -->
+
+                <section class="article-section">
+
+                    <h2>
+                        Final takeaway
+                    </h2>
+
+                    <p>
+                        Reading security logs is less about memorizing every
+                        possible event code and more about learning how to
+                        recognize relationships between time, users, systems,
+                        addresses and actions.
+                    </p>
+
+                    <p>
+                        Start with simple fields, build a timeline and look for
+                        behavior that does not fit the expected pattern. That
+                        same process scales from beginner exercises to real SOC
+                        investigations.
+                    </p>
+
+                </section>
+
+
+                <!-- FAQ -->
+
+                <section
+                    class="article-section faq-section"
+                    id="faq"
+                >
+
+                    <span class="section-label">
+                        Frequently Asked Questions
+                    </span>
+
+                    <h2>
+                        Security log analysis FAQ
+                    </h2>
+
+
+                    <details>
+
+                        <summary>
+                            What should I look at first in a security log?
+                        </summary>
+
+                        <p>
+                            Start with the timestamp, event type, user, source
+                            and destination information. These fields usually
+                            provide the initial context needed to understand an
+                            event.
+                        </p>
+
+                    </details>
+
+
+                    <details>
+
+                        <summary>
+                            Are failed login attempts always malicious?
+                        </summary>
+
+                        <p>
+                            No. Users frequently mistype passwords. Analysts
+                            look at volume, timing, source addresses, targeted
+                            accounts and what happens afterward before deciding
+                            whether failures are suspicious.
+                        </p>
+
+                    </details>
+
+
+                    <details>
+
+                        <summary>
+                            What does a SOC analyst use logs for?
+                        </summary>
+
+                        <p>
+                            SOC analysts use logs to detect suspicious
+                            behavior, validate alerts, reconstruct incidents,
+                            extract indicators and determine the scope and
+                            impact of security events.
+                        </p>
+
+                    </details>
+
+
+                    <details>
+
+                        <summary>
+                            What is an indicator of compromise?
+                        </summary>
+
+                        <p>
+                            An indicator of compromise is an observable value
+                            such as an IP address, domain or file hash that may
+                            be associated with malicious activity.
+                        </p>
+
+                    </details>
+
+                </section>
+
+
+                <!-- Related -->
+
+                <section class="related-guides">
+
+                    <span class="section-label">
+                        Continue Learning
+                    </span>
+
+                    <h2>
+                        Related ThreatHawk guides
+                    </h2>
+
+
+                    <div class="related-grid">
+
+
+                        <article>
+
+                            <span>
+                                SOC &amp; Incident Response
+                            </span>
+
+                            <h3>
+                                What Are Indicators of Compromise (IOCs)?
+                            </h3>
+
+                            <a
+                                href="/guides/what-are-indicators-of-compromise/"
+                                class="guide-link"
+                            >
+                                Read guide →
+                            </a>
+
+                        </article>
+
+
+                        <article>
+
+                            <span>
+                                Digital Forensics
+                            </span>
+
+                            <h3>
+                                MD5 vs SHA-1 vs SHA-256 vs SHA-512
+                            </h3>
+
+                            <a
+                                href="/guides/md5-vs-sha1-vs-sha256-vs-sha512/"
+                                class="guide-link"
+                            >
+                                Read guide →
+                            </a>
+
+                        </article>
+
+
+                    </div>
+
+                </section>
+</GuideLayout>

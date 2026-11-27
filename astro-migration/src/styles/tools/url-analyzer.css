@@ -1,0 +1,234 @@
+/* ==========================================================================
+   ThreatHawk URL Analyzer Tool Styles
+   Extends: design-system.css & layout.css
+   ========================================================================== */
+
+@import url("../design-system.css");
+@import url("../layout.css");
+
+.analyzer-workspace {
+    padding: var(--spacing-xl) 0 var(--spacing-4xl);
+}
+
+.url-input-card {
+    background-color: var(--color-canvas-elevated);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-xl);
+    box-shadow: var(--shadow-whisper);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-2xl);
+}
+
+.url-input-row {
+    display: flex;
+    gap: var(--spacing-sm);
+    flex-wrap: wrap;
+}
+
+.url-input-field {
+    flex: 1;
+    min-width: 280px;
+    height: 48px;
+    padding: 0 var(--spacing-md);
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-family: var(--font-mono);
+    color: var(--color-ink);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.url-input-field:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 1px var(--color-primary);
+    outline: none;
+}
+
+/* Two-column layout for Results & Risk */
+.url-results-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: var(--spacing-xl);
+    align-items: start;
+}
+
+/* Risk Score Dial Card */
+.risk-score-card {
+    background-color: var(--color-canvas-elevated);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-xl);
+    box-shadow: var(--shadow-whisper);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--spacing-md);
+}
+
+.risk-dial-wrap {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.risk-dial-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.risk-dial-bg {
+    fill: none;
+    stroke: var(--color-hairline-soft);
+    stroke-width: 8;
+}
+
+.risk-dial-fill {
+    fill: none;
+    stroke: var(--color-success-alt);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 377;
+    stroke-dashoffset: 377;
+    transition: stroke-dashoffset var(--transition-base), stroke var(--transition-base);
+}
+
+.risk-dial-text {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#riskScore {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: var(--color-ink);
+}
+
+#riskLabel {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-mute);
+}
+
+/* Parsed Components Grid */
+.url-details-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+}
+
+.parsed-components-card {
+    background-color: var(--color-canvas-elevated);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-whisper);
+}
+
+.components-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-md);
+}
+
+.component-pill {
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.component-pill .comp-name {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    color: var(--color-mute);
+    letter-spacing: 0.05em;
+}
+
+.component-pill .comp-val {
+    font-size: 13px;
+    font-family: var(--font-mono);
+    color: var(--color-ink);
+    word-break: break-all;
+    font-weight: 500;
+}
+
+/* Findings List */
+.findings-card {
+    background-color: var(--color-canvas-elevated);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-whisper);
+}
+
+.findings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-md);
+}
+
+.finding-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) 0;
+    border-bottom: 1px solid var(--color-hairline-soft);
+}
+
+.finding-item:last-child {
+    border-bottom: none;
+}
+
+.finding-badge {
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.finding-badge.critical { background: var(--color-error-soft); color: var(--color-error); }
+.finding-badge.high { background: #fee2e2; color: #dc2626; }
+.finding-badge.medium { background: var(--color-warning-soft); color: var(--color-warning-deep); }
+.finding-badge.info { background: var(--color-link-soft); color: var(--color-link); }
+
+.finding-content h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-ink);
+    margin-bottom: 2px;
+}
+
+.finding-content p {
+    font-size: 13px;
+    color: var(--color-body);
+    line-height: 1.5;
+}
+
+/* Responsive */
+@media (max-width: 860px) {
+    .url-results-layout {
+        grid-template-columns: 1fr;
+    }
+}

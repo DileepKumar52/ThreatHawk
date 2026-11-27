@@ -1,0 +1,18 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalUrl?: string;
+  schema?: Record<string, any> | Array<Record<string, any>>;
+}
+
+const props = Astro.props;
+---
+
+<BaseLayout {...props}>
+  <div class="legal-container">
+    <slot />
+  </div>
+</BaseLayout>

@@ -1,0 +1,105 @@
+---
+const pathname = Astro.url.pathname;
+const isHome = pathname === "/" || pathname === "";
+const isTools = pathname.startsWith("/tools/");
+const isGuides = pathname.startsWith("/guides/");
+const isAbout = pathname.startsWith("/about/");
+const isContact = pathname.startsWith("/contact/");
+---
+
+<header class="th-navbar">
+  <div class="th-navbar-inner">
+    <a href="/" class="th-brand" aria-label="ThreatHawk Home">
+      <span class="th-brand-logo">TH</span>
+      <span>ThreatHawk</span>
+      <span class="th-brand-tag">v1.0</span>
+    </a>
+
+    <nav aria-label="Main Navigation">
+      <ul class="th-nav-links">
+        <li>
+          <a href="/" class={`th-nav-link ${isHome ? "active" : ""}`} aria-current={isHome ? "page" : undefined}>Home</a>
+        </li>
+        <li class="th-dropdown">
+          <button class="th-dropdown-toggle" type="button" aria-expanded="false" aria-controls="modulesDropdown">
+            <span>Modules</span>
+            <svg class="th-dropdown-arrow" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </button>
+          <ul class="th-dropdown-menu" id="modulesDropdown" aria-label="ThreatHawk modules">
+            <li>
+              <a href="/tools/password-analyzer/" class={`th-dropdown-item ${pathname.includes('password-analyzer') ? 'active' : ''}`} style={pathname.includes('password-analyzer') ? 'font-weight: 600;' : ''}>
+                <span class="th-dropdown-icon"><i class="fa-solid fa-key" aria-hidden="true"></i></span>
+                <span>Password Intelligence</span>
+              </a>
+            </li>
+            <li>
+              <a href="/tools/url-analyzer/" class={`th-dropdown-item ${pathname.includes('url-analyzer') ? 'active' : ''}`} style={pathname.includes('url-analyzer') ? 'font-weight: 600;' : ''}>
+                <span class="th-dropdown-icon"><i class="fa-solid fa-globe" aria-hidden="true"></i></span>
+                <span>URL Analyzer</span>
+              </a>
+            </li>
+            <li>
+              <a href="/tools/hash-analyzer/" class={`th-dropdown-item ${pathname.includes('hash-analyzer') ? 'active' : ''}`} style={pathname.includes('hash-analyzer') ? 'font-weight: 600;' : ''}>
+                <span class="th-dropdown-icon"><i class="fa-solid fa-fingerprint" aria-hidden="true"></i></span>
+                <span>Hash Analyzer</span>
+              </a>
+            </li>
+            <li>
+              <a href="/tools/log-analyzer/" class={`th-dropdown-item ${pathname.includes('log-analyzer') ? 'active' : ''}`} style={pathname.includes('log-analyzer') ? 'font-weight: 600;' : ''}>
+                <span class="th-dropdown-icon"><i class="fa-solid fa-file-waveform" aria-hidden="true"></i></span>
+                <span>Log Analysis</span>
+              </a>
+            </li>
+            <li>
+              <a href="/tools/encoder-decoder/" class={`th-dropdown-item ${pathname.includes('encoder-decoder') ? 'active' : ''}`} style={pathname.includes('encoder-decoder') ? 'font-weight: 600;' : ''}>
+                <span class="th-dropdown-icon"><i class="fa-solid fa-code" aria-hidden="true"></i></span>
+                <span>Encoder &amp; Decoder</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a href="/guides/" class={`th-nav-link ${isGuides ? "active" : ""}`} aria-current={isGuides ? "page" : undefined}>Guides</a>
+        </li>
+        <li>
+          <a href="/about/" class={`th-nav-link ${isAbout ? "active" : ""}`} aria-current={isAbout ? "page" : undefined}>About</a>
+        </li>
+        <li>
+          <a href="/contact/" class={`th-nav-link ${isContact ? "active" : ""}`} aria-current={isContact ? "page" : undefined}>Contact</a>
+        </li>
+        <li>
+          <a href="/#faq" class="th-nav-link">FAQ</a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="th-nav-actions">
+      <button type="button" class="th-theme-btn" id="themeToggle" aria-label="Switch theme">
+        <i class="fa-solid fa-moon" aria-hidden="true"></i>
+      </button>
+      <a href="https://github.com/DileepKumar52/ThreatHawk" target="_blank" rel="noopener noreferrer" class="btn-app-ghost" aria-label="GitHub Repository">
+        <i class="fa-brands fa-github" aria-hidden="true"></i>
+        <span>GitHub</span>
+      </a>
+      <button type="button" class="th-mobile-toggle" aria-label="Open mobile menu">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Drawer Navigation -->
+<div class="th-mobile-drawer" id="mobileDrawer">
+  <a href="/" class={`th-nav-link ${isHome ? "active" : ""}`}>Home</a>
+  <a href="/tools/password-analyzer/" class={`th-nav-link ${pathname.includes('password-analyzer') ? "active" : ""}`}>Password Intelligence</a>
+  <a href="/tools/url-analyzer/" class={`th-nav-link ${pathname.includes('url-analyzer') ? "active" : ""}`}>URL Analyzer</a>
+  <a href="/tools/hash-analyzer/" class={`th-nav-link ${pathname.includes('hash-analyzer') ? "active" : ""}`}>Hash Analyzer</a>
+  <a href="/tools/log-analyzer/" class={`th-nav-link ${pathname.includes('log-analyzer') ? "active" : ""}`}>Log Analysis</a>
+  <a href="/tools/encoder-decoder/" class={`th-nav-link ${pathname.includes('encoder-decoder') ? "active" : ""}`}>Encoder &amp; Decoder</a>
+  <a href="/guides/" class={`th-nav-link ${isGuides ? "active" : ""}`}>Guides</a>
+  <a href="/about/" class={`th-nav-link ${isAbout ? "active" : ""}`}>About</a>
+  <a href="/contact/" class={`th-nav-link ${isContact ? "active" : ""}`}>Contact</a>
+  <a href="/#faq" class="th-nav-link">FAQ</a>
+</div>

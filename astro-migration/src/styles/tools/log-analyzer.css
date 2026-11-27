@@ -1,0 +1,303 @@
+/* ==========================================================================
+   ThreatHawk Security Log Analyzer Tool Styles
+   Extends: design-system.css & layout.css
+   ========================================================================== */
+
+@import url("../design-system.css");
+@import url("../layout.css");
+
+.log-workspace {
+    padding: var(--spacing-xl) 0 var(--spacing-4xl);
+}
+
+/* Upload Card */
+.log-upload-card {
+    background-color: var(--color-canvas-elevated);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-xl);
+    box-shadow: var(--shadow-whisper);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-2xl);
+}
+
+.log-drop-zone {
+    border: 2px dashed var(--color-hairline);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-xl);
+    text-align: center;
+    cursor: pointer;
+    background-color: var(--color-canvas);
+    transition: all var(--transition-fast);
+    position: relative;
+}
+
+.log-drop-zone:hover,
+.log-drop-zone.is-dragging {
+    border-color: var(--color-primary);
+    background-color: var(--color-hairline-soft);
+}
+
+.log-drop-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+/* Overview Metrics Strip */
+.log-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-xl);
+}
+
+.log-metric-card {
+    background-color: var(--color-canvas-elevated);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md) var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: var(--shadow-whisper);
+}
+
+.log-metric-card .metric-label {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    color: var(--color-mute);
+    letter-spacing: 0.05em;
+}
+
+.log-metric-card .metric-val {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--color-ink);
+}
+
+/* Incident Layout (2 columns: Score & Alerts on Left, IOCs & Table on Right) */
+.log-dashboard-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: var(--spacing-xl);
+    align-items: start;
+    margin-bottom: var(--spacing-2xl);
+}
+
+/* Threat Score Dial */
+.threat-score-card {
+    background-color: var(--color-canvas-elevated);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-xl);
+    box-shadow: var(--shadow-whisper);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--spacing-md);
+}
+
+.threat-dial-wrap {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.threat-dial-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.threat-dial-bg {
+    fill: none;
+    stroke: var(--color-hairline-soft);
+    stroke-width: 8;
+}
+
+.threat-dial-fill {
+    fill: none;
+    stroke: var(--color-success-alt);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 377;
+    stroke-dashoffset: 377;
+    transition: stroke-dashoffset var(--transition-base), stroke var(--transition-base);
+}
+
+.threat-dial-text {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#threatScore {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--color-ink);
+    letter-spacing: -1px;
+}
+
+#threatLevel {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-mute);
+    letter-spacing: 0.05em;
+}
+
+/* Alert Items */
+.alerts-card {
+    background-color: var(--color-canvas-elevated);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-whisper);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.alert-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.alert-item.critical { background: var(--color-error-soft); color: var(--color-error-deep); }
+.alert-item.warning { background: var(--color-warning-soft); color: var(--color-warning-deep); }
+.alert-item.info { background: var(--color-link-soft); color: var(--color-link-deep); }
+
+/* IOC List */
+.ioc-card {
+    background-color: var(--color-canvas-elevated);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-whisper);
+    margin-bottom: var(--spacing-xl);
+}
+
+.ioc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-md);
+}
+
+.ioc-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 8px;
+}
+
+.ioc-item {
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+}
+
+.ioc-value {
+    font-family: var(--font-mono);
+    color: var(--color-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 220px;
+}
+
+.ioc-type-pill {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 6px;
+    background: var(--color-hairline-soft);
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+/* Event Log Table */
+.log-table-container {
+    background-color: var(--color-canvas-elevated);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-whisper);
+    overflow: hidden;
+}
+
+.log-table-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-bottom: 1px solid var(--color-hairline);
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.log-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: var(--font-mono);
+}
+
+.log-table th {
+    background-color: var(--color-hairline-soft);
+    padding: 10px 12px;
+    font-weight: 600;
+    color: var(--color-body);
+    border-bottom: 1px solid var(--color-hairline);
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.log-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--color-hairline-soft);
+    color: var(--color-ink);
+    vertical-align: middle;
+}
+
+.log-table tr:hover td {
+    background-color: var(--color-canvas);
+}
+
+.severity-pill {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.severity-pill.critical { background: var(--color-error-soft); color: var(--color-error); }
+.severity-pill.warning { background: var(--color-warning-soft); color: var(--color-warning-deep); }
+.severity-pill.info { background: var(--color-link-soft); color: var(--color-link); }
+
+/* Responsive */
+@media (max-width: 860px) {
+    .log-dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}

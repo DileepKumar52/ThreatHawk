@@ -1,0 +1,1068 @@
+---
+import GuideLayout from "../../../layouts/GuideLayout.astro";
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "What Are Indicators of Compromise (IOCs)? A Practical Cybersecurity Guide",
+  "description": "A practical guide to IOC types, examples, investigation workflows and how SOC analysts use indicators of compromise.",
+  "author": {
+    "@type": "Organization",
+    "name": "ThreatHawk"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "ThreatHawk",
+    "url": "https://threathawk.net/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://threathawk.net/guides/what-are-indicators-of-compromise/"
+  },
+  "datePublished": "2026-08-15",
+  "dateModified": "2026-08-15"
+};
+---
+
+<GuideLayout
+  title="What Are Indicators of Compromise (IOCs)? A Practical Cybersecurity Guide | ThreatHawk"
+  titleHtml="What Are Indicators of Compromise (IOCs)? <span> A Practical Cybersecurity Guide </span>"
+  description="Learn what indicators of compromise are, common IOC types, examples, how SOC analysts use them, how IOCs appear in logs and how to investigate them safely."
+  canonicalUrl="https://threathawk.net/guides/what-are-indicators-of-compromise/"
+  category="SOC &amp; Incident Response"
+  readTime="10 min read"
+  publishDate="August 15, 2026"
+  updateDate="August 15, 2026"
+  breadcrumbCategory="SOC &amp; Incident Response"
+  intro="Indicators of compromise are observable clues that may be linked to malicious activity. SOC analysts use them to investigate alerts, connect events, search for known threats and understand whether suspicious behavior may be part of a larger incident."
+  schema={schema}
+>
+  <div slot="toc" class="toc-card">
+<span class="toc-label">
+                        On this page
+                    </span>
+
+                    <nav aria-label="Table of contents">
+
+                        <a href="#quick-answer">
+                            Quick answer
+                        </a>
+
+                        <a href="#what-is-ioc">
+                            1. What is an IOC?
+                        </a>
+
+                        <a href="#why-iocs-matter">
+                            2. Why IOCs matter
+                        </a>
+
+                        <a href="#ioc-types">
+                            3. Common IOC types
+                        </a>
+
+                        <a href="#ioc-examples">
+                            4. IOC examples
+                        </a>
+
+                        <a href="#soc-use">
+                            5. How SOC analysts use IOCs
+                        </a>
+
+                        <a href="#logs">
+                            6. IOCs in security logs
+                        </a>
+
+                        <a href="#workflow">
+                            7. IOC investigation workflow
+                        </a>
+
+                        <a href="#ioa">
+                            8. IOC vs IOA
+                        </a>
+
+                        <a href="#false-positives">
+                            9. IOCs and false positives
+                        </a>
+
+                        <a href="#safe-investigation">
+                            10. Investigate IOCs safely
+                        </a>
+
+                        <a href="#threathawk-tools">
+                            ThreatHawk tools
+                        </a>
+
+                        <a href="#faq">
+                            FAQ
+                        </a>
+
+                    </nav>
+  </div>
+
+<!-- Quick Answer -->
+
+                <section
+                    class="article-section"
+                    id="quick-answer"
+                >
+
+                    <div class="quick-answer-box">
+
+                        <span class="box-label">
+                            Quick Answer
+                        </span>
+
+                        <h2>
+                            What is an indicator of compromise?
+                        </h2>
+
+                        <p>
+                            An indicator of compromise, or IOC, is an observable
+                            piece of technical evidence that may be associated
+                            with malicious activity.
+                        </p>
+
+                        <p>
+                            Common examples include suspicious IP addresses,
+                            domains, URLs, file hashes and artifacts found on
+                            compromised systems. An IOC is a clue, not automatic
+                            proof that an attack occurred.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 1 -->
+
+                <section
+                    class="article-section"
+                    id="what-is-ioc"
+                >
+
+                    <span class="section-number">
+                        01
+                    </span>
+
+                    <h2>
+                        What is an Indicator of Compromise?
+                    </h2>
+
+                    <p>
+                        During a cyberattack, systems often produce observable
+                        traces. These traces may appear in network traffic,
+                        endpoint activity, authentication records, web logs,
+                        malware samples or threat-intelligence reports.
+                    </p>
+
+                    <p>
+                        Security teams use the term
+                        <strong>indicator of compromise</strong>
+                        for technical values or artifacts that may help identify
+                        malicious activity.
+                    </p>
+
+                    <div class="url-example safe-example">
+
+                        <span class="example-label">
+                            Example IOC
+                        </span>
+
+                        <code>
+                            203.0.113.84
+                        </code>
+
+                    </div>
+
+                    <p>
+                        If that IP address appears in threat intelligence and
+                        later appears repeatedly in authentication logs, it may
+                        become relevant to an investigation.
+                    </p>
+
+                </section>
+
+
+                <!-- 2 -->
+
+                <section
+                    class="article-section"
+                    id="why-iocs-matter"
+                >
+
+                    <span class="section-number">
+                        02
+                    </span>
+
+                    <h2>
+                        Why IOCs matter in cybersecurity
+                    </h2>
+
+                    <p>
+                        IOCs help analysts move from a broad alert to specific
+                        technical evidence that can be searched across systems.
+                    </p>
+
+                    <ul class="article-list">
+
+                        <li>
+                            Identify known malicious infrastructure.
+                        </li>
+
+                        <li>
+                            Search historical logs for earlier activity.
+                        </li>
+
+                        <li>
+                            Compare suspicious files against threat intelligence.
+                        </li>
+
+                        <li>
+                            Connect multiple events to the same incident.
+                        </li>
+
+                        <li>
+                            Hunt for affected hosts or user accounts.
+                        </li>
+
+                        <li>
+                            Support containment and remediation decisions.
+                        </li>
+
+                    </ul>
+
+                    <div class="info-box">
+
+                        <strong>
+                            IOCs are most useful with context.
+                        </strong>
+
+                        <p>
+                            A suspicious value becomes much more meaningful when
+                            analysts understand where it appeared, when it was
+                            observed and what activity happened around it.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 3 -->
+
+                <section
+                    class="article-section"
+                    id="ioc-types"
+                >
+
+                    <span class="section-number">
+                        03
+                    </span>
+
+                    <h2>
+                        Common types of indicators of compromise
+                    </h2>
+
+                    <p>
+                        IOCs can come from network activity, files, endpoints,
+                        email systems and applications.
+                    </p>
+
+                    <div class="comparison-grid">
+
+                        <div>
+
+                            <span class="comparison-title">
+                                Network
+                            </span>
+
+                            <code>
+                                IP / Domain / URL
+                            </code>
+
+                            <p>
+                                Suspicious infrastructure and destinations.
+                            </p>
+
+                        </div>
+
+                        <div>
+
+                            <span class="comparison-title">
+                                Files
+                            </span>
+
+                            <code>
+                                Hashes
+                            </code>
+
+                            <p>
+                                Fingerprints of suspicious files.
+                            </p>
+
+                        </div>
+
+                        <div>
+
+                            <span class="comparison-title">
+                                Endpoint
+                            </span>
+
+                            <code>
+                                Paths / Processes
+                            </code>
+
+                            <p>
+                                Host-level artifacts and activity.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <p>
+                        Other indicators can include email addresses, sender
+                        domains, registry values, filenames, mutexes, user-agent
+                        strings and unusual command-line activity.
+                    </p>
+
+                </section>
+
+
+                <!-- 4 -->
+
+                <section
+                    class="article-section"
+                    id="ioc-examples"
+                >
+
+                    <span class="section-number">
+                        04
+                    </span>
+
+                    <h2>
+                        Practical IOC examples
+                    </h2>
+
+                    <div class="url-breakdown">
+
+                        <code>
+                            Suspicious security event
+                        </code>
+
+                        <div class="url-parts">
+
+                            <span>
+                                <strong>IP:</strong>
+                                198.51.100.42
+                            </span>
+
+                            <span>
+                                <strong>Domain:</strong>
+                                update-check.example
+                            </span>
+
+                            <span>
+                                <strong>Hash:</strong>
+                                64-character SHA-256 value
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <p>
+                        An analyst might see the IP in firewall logs, the domain
+                        in DNS activity and the hash on an endpoint. When those
+                        indicators appear together around the same time, they
+                        provide a stronger investigative picture than any one
+                        value alone.
+                    </p>
+
+                    <div class="tip-box">
+
+                        <span class="box-label">
+                            ThreatHawk Tip
+                        </span>
+
+                        <p>
+                            Build relationships between indicators. The most
+                            useful question is often not “Is this IP bad?” but
+                            “What else happened on the system when this IP
+                            appeared?”
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 5 -->
+
+                <section
+                    class="article-section"
+                    id="soc-use"
+                >
+
+                    <span class="section-number">
+                        05
+                    </span>
+
+                    <h2>
+                        How SOC analysts use IOCs
+                    </h2>
+
+                    <p>
+                        SOC analysts use indicators throughout alert triage,
+                        investigation and threat hunting.
+                    </p>
+
+                    <ol class="article-list numbered-list">
+
+                        <li>
+                            Receive an alert or suspicious event.
+                        </li>
+
+                        <li>
+                            Extract relevant technical indicators.
+                        </li>
+
+                        <li>
+                            Search logs and security tools for those indicators.
+                        </li>
+
+                        <li>
+                            Compare them with threat intelligence.
+                        </li>
+
+                        <li>
+                            Identify related users, systems and events.
+                        </li>
+
+                        <li>
+                            Determine whether the activity is benign or malicious.
+                        </li>
+
+                        <li>
+                            Document findings and recommend action.
+                        </li>
+
+                    </ol>
+
+                    <p>
+                        This process turns a raw indicator into evidence that can
+                        support an incident decision.
+                    </p>
+
+                </section>
+
+
+                <!-- 6 -->
+
+                <section
+                    class="article-section"
+                    id="logs"
+                >
+
+                    <span class="section-number">
+                        06
+                    </span>
+
+                    <h2>
+                        How IOCs appear in security logs
+                    </h2>
+
+                    <p>
+                        Logs are one of the main places analysts discover and
+                        investigate indicators.
+                    </p>
+
+                    <div class="url-example danger-example">
+
+                        <span class="example-label">
+                            Simplified log example
+                        </span>
+
+                        <code>
+                            LOGIN_FAILED user=admin src=198.51.100.42
+                        </code>
+
+                    </div>
+
+                    <p>
+                        The source IP may become an IOC if it is linked to known
+                        malicious activity or appears repeatedly in suspicious
+                        authentication events.
+                    </p>
+
+                    <p>
+                        Analysts may also extract domains, URLs, hashes and other
+                        values from web logs, endpoint telemetry, DNS records and
+                        application events.
+                    </p>
+
+                </section>
+
+
+                <!-- 7 -->
+
+                <section
+                    class="article-section"
+                    id="workflow"
+                >
+
+                    <span class="section-number">
+                        07
+                    </span>
+
+                    <h2>
+                        A practical IOC investigation workflow
+                    </h2>
+
+                    <p>
+                        IOC investigation works best when analysts follow a
+                        repeatable process.
+                    </p>
+
+                    <ol class="article-list numbered-list">
+
+                        <li>
+                            Identify the indicator and where it was observed.
+                        </li>
+
+                        <li>
+                            Record the timestamp and affected system.
+                        </li>
+
+                        <li>
+                            Search related logs for the same indicator.
+                        </li>
+
+                        <li>
+                            Check whether other indicators appear nearby.
+                        </li>
+
+                        <li>
+                            Compare the value with trusted threat intelligence.
+                        </li>
+
+                        <li>
+                            Review user and host activity around the event.
+                        </li>
+
+                        <li>
+                            Determine scope, severity and likely impact.
+                        </li>
+
+                    </ol>
+
+                    <div class="info-box">
+
+                        <strong>
+                            Do not investigate an IOC in isolation.
+                        </strong>
+
+                        <p>
+                            Timeline, behavior and system context often matter
+                            more than the reputation of the indicator by itself.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 8 -->
+
+                <section
+                    class="article-section"
+                    id="ioa"
+                >
+
+                    <span class="section-number">
+                        08
+                    </span>
+
+                    <h2>
+                        IOC vs IOA: what is the difference?
+                    </h2>
+
+                    <p>
+                        An IOC usually describes evidence associated with
+                        compromise, while an Indicator of Attack, or IOA, focuses
+                        more on suspicious behavior or attacker actions.
+                    </p>
+
+                    <div class="comparison-grid">
+
+                        <div>
+
+                            <span class="comparison-title">
+                                IOC
+                            </span>
+
+                            <code>
+                                Observable artifact
+                            </code>
+
+                            <p>
+                                Example: malicious file hash.
+                            </p>
+
+                        </div>
+
+                        <div>
+
+                            <span class="comparison-title">
+                                IOA
+                            </span>
+
+                            <code>
+                                Suspicious behavior
+                            </code>
+
+                            <p>
+                                Example: unusual credential dumping activity.
+                            </p>
+
+                        </div>
+
+                        <div>
+
+                            <span class="comparison-title">
+                                Together
+                            </span>
+
+                            <code>
+                                Better context
+                            </code>
+
+                            <p>
+                                Artifact plus behavior improves confidence.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <p>
+                        Mature detection programs use both artifacts and
+                        behavior rather than depending exclusively on static
+                        indicator lists.
+                    </p>
+
+                </section>
+
+
+                <!-- 9 -->
+
+                <section
+                    class="article-section"
+                    id="false-positives"
+                >
+
+                    <span class="section-number">
+                        09
+                    </span>
+
+                    <h2>
+                        Why an IOC does not automatically mean compromise
+                    </h2>
+
+                    <p>
+                        Indicators can produce false positives or become stale
+                        over time.
+                    </p>
+
+                    <p>
+                        An IP address may change ownership. A domain may be
+                        cleaned up. A shared cloud service may host both benign
+                        and malicious activity.
+                    </p>
+
+                    <ul class="article-list">
+
+                        <li>
+                            Validate the source of the IOC.
+                        </li>
+
+                        <li>
+                            Check when it was last observed.
+                        </li>
+
+                        <li>
+                            Review behavior around the event.
+                        </li>
+
+                        <li>
+                            Look for supporting indicators.
+                        </li>
+
+                        <li>
+                            Avoid blocking solely on weak context.
+                        </li>
+
+                    </ul>
+
+                    <div class="tip-box">
+
+                        <span class="box-label">
+                            Analyst mindset
+                        </span>
+
+                        <p>
+                            Treat an IOC as a lead to investigate, not a verdict
+                            delivered by a hexadecimal oracle.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 10 -->
+
+                <section
+                    class="article-section"
+                    id="safe-investigation"
+                >
+
+                    <span class="section-number">
+                        10
+                    </span>
+
+                    <h2>
+                        How to investigate IOCs safely
+                    </h2>
+
+                    <p>
+                        Suspicious indicators may point toward malicious
+                        infrastructure or files, so analysts should avoid
+                        interacting with them carelessly.
+                    </p>
+
+                    <ol class="article-list numbered-list">
+
+                        <li>
+                            Do not open suspicious URLs directly in your normal browser.
+                        </li>
+
+                        <li>
+                            Avoid executing unknown files.
+                        </li>
+
+                        <li>
+                            Analyze hashes instead of launching suspicious binaries.
+                        </li>
+
+                        <li>
+                            Use logs and passive data before active interaction.
+                        </li>
+
+                        <li>
+                            Record evidence before making changes to affected systems.
+                        </li>
+
+                    </ol>
+
+                </section>
+
+
+                <!-- ThreatHawk Tools -->
+
+                <section
+                    class="article-section"
+                    id="threathawk-tools"
+                >
+
+                    <span class="section-number">
+                        Tools
+                    </span>
+
+                    <h2>
+                        Investigate IOCs with ThreatHawk
+                    </h2>
+
+                    <p>
+                        Different indicators require different types of
+                        analysis. ThreatHawk's tools can help inspect several
+                        common IOC categories directly in the browser.
+                    </p>
+
+
+                    <div class="tool-cta-card">
+
+                        <div>
+
+                            <span class="section-label">
+                                Security Logs
+                            </span>
+
+                            <h3>
+                                Extract suspicious indicators from log data.
+                            </h3>
+
+                            <p>
+                                ThreatHawk Log Analysis can help surface
+                                suspicious activity and extract indicators such
+                                as IP addresses from supported logs.
+                            </p>
+
+                        </div>
+
+                        <a
+                            href="/tools/log-analyzer/"
+                            class="primary-button"
+                        >
+                            Open Log Analysis
+                            <span>→</span>
+                        </a>
+
+                    </div>
+
+
+                    <div class="tool-cta-card">
+
+                        <div>
+
+                            <span class="section-label">
+                                File Hashes
+                            </span>
+
+                            <h3>
+                                Identify common cryptographic hash formats.
+                            </h3>
+
+                            <p>
+                                Use ThreatHawk Hash Analyzer to recognize MD5,
+                                SHA-1, SHA-256 and SHA-512 values encountered
+                                during investigations.
+                            </p>
+
+                        </div>
+
+                        <a
+                            href="/tools/hash-analyzer/"
+                            class="primary-button"
+                        >
+                            Open Hash Analyzer
+                            <span>→</span>
+                        </a>
+
+                    </div>
+
+
+                    <div class="tool-cta-card">
+
+                        <div>
+
+                            <span class="section-label">
+                                Suspicious URLs
+                            </span>
+
+                            <h3>
+                                Inspect URL-based indicators before opening them.
+                            </h3>
+
+                            <p>
+                                ThreatHawk URL Analyzer checks suspicious URL
+                                structure, phishing indicators and potentially
+                                deceptive domain patterns.
+                            </p>
+
+                        </div>
+
+                        <a
+                            href="/tools/url-analyzer/"
+                            class="primary-button"
+                        >
+                            Open URL Analyzer
+                            <span>→</span>
+                        </a>
+
+                    </div>
+
+                </section>
+
+
+                <!-- Final -->
+
+                <section class="article-section">
+
+                    <h2>
+                        Final takeaway
+                    </h2>
+
+                    <p>
+                        Indicators of compromise are technical clues that help
+                        security teams understand and investigate potentially
+                        malicious activity.
+                    </p>
+
+                    <p>
+                        IP addresses, domains, URLs, hashes and host artifacts
+                        become far more useful when analysts connect them with
+                        logs, timelines and behavior.
+                    </p>
+
+                    <p>
+                        The strongest investigations do not ask only whether an
+                        IOC is known to be malicious. They ask where it appeared,
+                        what happened around it and what other evidence supports
+                        the conclusion.
+                    </p>
+
+                </section>
+
+
+                <!-- FAQ -->
+
+                <section
+                    class="article-section faq-section"
+                    id="faq"
+                >
+
+                    <span class="section-label">
+                        Frequently Asked Questions
+                    </span>
+
+                    <h2>
+                        Indicators of Compromise FAQ
+                    </h2>
+
+
+                    <details>
+
+                        <summary>
+                            What does IOC mean in cybersecurity?
+                        </summary>
+
+                        <p>
+                            IOC stands for Indicator of Compromise. It refers to
+                            an observable artifact that may be associated with
+                            malicious or compromised activity.
+                        </p>
+
+                    </details>
+
+
+                    <details>
+
+                        <summary>
+                            What are common examples of IOCs?
+                        </summary>
+
+                        <p>
+                            Common examples include suspicious IP addresses,
+                            domains, URLs, file hashes, filenames, processes and
+                            other host or network artifacts.
+                        </p>
+
+                    </details>
+
+
+                    <details>
+
+                        <summary>
+                            Is an IP address always an IOC?
+                        </summary>
+
+                        <p>
+                            No. An IP address becomes relevant as an IOC when
+                            threat intelligence or investigative context links
+                            it to suspicious or malicious activity.
+                        </p>
+
+                    </details>
+
+
+                    <details>
+
+                        <summary>
+                            What is the difference between IOC and IOA?
+                        </summary>
+
+                        <p>
+                            An IOC focuses on observable evidence or artifacts,
+                            while an IOA focuses more on suspicious attacker
+                            behavior or actions.
+                        </p>
+
+                    </details>
+
+
+                    <details>
+
+                        <summary>
+                            Can an IOC be a false positive?
+                        </summary>
+
+                        <p>
+                            Yes. Indicators can be stale, shared by legitimate
+                            services or incorrectly classified, which is why
+                            analysts validate them using additional context.
+                        </p>
+
+                    </details>
+
+                </section>
+
+
+                <!-- Related Guides -->
+
+                <section class="related-guides">
+
+                    <span class="section-label">
+                        Continue Learning
+                    </span>
+
+                    <h2>
+                        Related ThreatHawk guides
+                    </h2>
+
+                    <div class="related-grid">
+
+                        <article>
+
+                            <span>
+                                SOC &amp; Log Analysis
+                            </span>
+
+                            <h3>
+                                How to Read Security Logs
+                            </h3>
+
+                            <a
+                                href="/guides/how-to-read-security-logs/"
+                                class="guide-link"
+                            >
+                                Read guide →
+                            </a>
+
+                        </article>
+
+
+                        <article>
+
+                            <span>
+                                Digital Forensics
+                            </span>
+
+                            <h3>
+                                MD5 vs SHA-1 vs SHA-256 vs SHA-512
+                            </h3>
+
+                            <a
+                                href="/guides/md5-vs-sha1-vs-sha256-vs-sha512/"
+                                class="guide-link"
+                            >
+                                Read guide →
+                            </a>
+
+                        </article>
+
+                    </div>
+
+                </section>
+</GuideLayout>

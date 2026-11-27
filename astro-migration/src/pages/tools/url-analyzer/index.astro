@@ -1,0 +1,189 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import "../../../styles/tools/url-analyzer.css";
+
+const title = "Suspicious URL Inspector & Phishing Detector | ThreatHawk";
+const description = "Inspect suspicious links, detect phishing indicators, analyze homograph attacks, examine domain structure, and verify URL reputation with ThreatHawk.";
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ThreatHawk URL Analyzer",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Any",
+  "url": "https://threathawk.net/tools/url-analyzer/",
+  "image": "https://threathawk.net/assets/logo.svg",
+  "description": "Inspect suspicious links, detect phishing indicators, review URL structure and check reputation intelligence with ThreatHawk's free URL Analyzer.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+  },
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalUrl="https://threathawk.net/tools/url-analyzer/"
+  schema={schema}
+>
+  <!-- Page Header -->
+  <section class="th-page-header">
+    <div class="container th-page-header-inner">
+      <div class="th-breadcrumb">
+        <a href="/">ThreatHawk</a>
+        <span>/</span>
+        <a href="/#modules">Tools</a>
+        <span>/</span>
+        <span style="color: var(--color-ink);">URL Analyzer</span>
+      </div>
+      <div class="th-header-title-row">
+        <div>
+          <span class="mono-eyebrow">Link Inspection &amp; Phishing Detection</span>
+          <h1 class="heading-lg" style="margin-top: 4px;">Suspicious URL Inspector</h1>
+          <p style="margin-top: 6px; max-width: 680px;">
+            Dissect URL components, detect IDN homograph lookalikes, IP address hosts, obfuscated redirects, and query reputation intelligence.
+          </p>
+        </div>
+        <div class="th-header-actions">
+          <button type="button" class="btn-app-ghost info-button" data-popup="aboutPopup">
+            <i class="fa-regular fa-circle-question" aria-hidden="true"></i>
+            <span>How It Works</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="analyzer-workspace">
+    <div class="container">
+      <!-- URL Input Card -->
+      <div class="url-input-card">
+        <label for="urlInput" style="font-weight: 600; font-size: 14px;">Enter URL to Analyze</label>
+        <div class="url-input-row">
+          <input
+            type="url"
+            id="urlInput"
+            class="url-input-field"
+            placeholder="https://example.com/login?redirect=secure…"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" id="analyzeBtn" class="btn-primary" style="height: 48px; border-radius: var(--radius-sm);">
+            <i class="fa-solid fa-magnifying-glass-chart" aria-hidden="true"></i>
+            <span>Analyze URL</span>
+          </button>
+          <button type="button" id="clearBtn" class="btn-app-ghost" style="height: 48px;">
+            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+            <span>Clear</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Analysis Results Layout -->
+      <div class="url-results-layout">
+        <!-- Left Column: Risk Score Dial -->
+        <aside class="risk-score-card" aria-label="Risk Score">
+          <span class="panel-label">Composite Risk Rating</span>
+          <div class="risk-dial-wrap">
+            <svg class="risk-dial-svg" viewBox="0 0 140 140" aria-hidden="true">
+              <circle class="risk-dial-bg" cx="70" cy="70" r="60"></circle>
+              <circle class="risk-dial-fill" id="riskDial" cx="70" cy="70" r="60"></circle>
+            </svg>
+            <div class="risk-dial-text">
+              <div id="riskScore">0</div>
+              <div id="riskLabel">Not Analyzed</div>
+            </div>
+          </div>
+          <span style="font-size: 12px; color: var(--color-mute); max-width: 240px;">
+            Evaluated across 10 structural heuristics and threat intelligence feeds.
+          </span>
+        </aside>
+
+        <!-- Right Column: Component Breakdown & Findings -->
+        <div class="url-details-column">
+          <!-- Parsed Components Card -->
+          <div class="parsed-components-card">
+            <h3 class="heading-md" style="font-size: 16px;">Parsed URL Architecture</h3>
+            <div class="components-grid">
+              <div class="component-pill">
+                <span class="comp-name">Protocol</span>
+                <span class="comp-val" id="protocol">—</span>
+              </div>
+              <div class="component-pill">
+                <span class="comp-name">Hostname</span>
+                <span class="comp-val" id="hostname">—</span>
+              </div>
+              <div class="component-pill">
+                <span class="comp-name">Domain</span>
+                <span class="comp-val" id="domain">—</span>
+              </div>
+              <div class="component-pill">
+                <span class="comp-name">TLD</span>
+                <span class="comp-val" id="tld">—</span>
+              </div>
+              <div class="component-pill">
+                <span class="comp-name">Subdomain</span>
+                <span class="comp-val" id="subdomain">—</span>
+              </div>
+              <div class="component-pill">
+                <span class="comp-name">Port</span>
+                <span class="comp-val" id="port">—</span>
+              </div>
+              <div class="component-pill">
+                <span class="comp-name">Path</span>
+                <span class="comp-val" id="path">—</span>
+              </div>
+              <div class="component-pill">
+                <span class="comp-name">Query Params</span>
+                <span class="comp-val" id="query">—</span>
+              </div>
+              <div class="component-pill">
+                <span class="comp-name">Fragment</span>
+                <span class="comp-val" id="fragment">—</span>
+              </div>
+              <div class="component-pill">
+                <span class="comp-name">Length</span>
+                <span class="comp-val" id="length">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Findings Card -->
+          <div class="findings-card">
+            <div class="findings-header">
+              <h3 class="heading-md" style="font-size: 16px;">Security Findings &amp; Heuristics</h3>
+              <span id="findingCount" class="mono-eyebrow" style="font-size: 11px;">0 findings</span>
+            </div>
+            <div id="findingsList" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Knowledge Data -->
+  <script is:inline>
+    window.knowledgeData = {
+      aboutPopup: {
+        title: "URL Inspection Heuristics",
+        content: `
+          <p>The URL Analyzer evaluates link structures against ten cybersecurity heuristic vectors:</p>
+          <ul>
+            <li><strong>IDN Homograph Attacks:</strong> Flags Punycode (<code>xn--</code>) or Cyrillic/Greek Unicode characters mimicking Latin brand names.</li>
+            <li><strong>Numerical IP Hostnames:</strong> Detects direct IPv4, IPv6, or obfuscated integer addresses.</li>
+            <li><strong>Credential Stuffing:</strong> Detects <code>user:password@host</code> formats used to deceive visual inspection.</li>
+            <li><strong>High-Risk TLDs:</strong> Evaluates top-level domains frequently abused for disposable spam or phishing.</li>
+            <li><strong>Double Encoding:</strong> Identifies traversal sequences (%2e%2e) or double percent encoding (%25).</li>
+          </ul>
+        `,
+      },
+    };
+  </script>
+
+  <script src="../../../scripts/tools/url-analyzer.js"></script>
+</BaseLayout>

@@ -1,0 +1,180 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import "../../../styles/tools/log-analyzer.css";
+
+const title = "Security Log Analyzer & IOC Extraction Engine | ThreatHawk";
+const description = "Analyze server logs, extract indicators of compromise (IOCs), detect SQL injection, XSS, brute-force attacks, and generate structured incident reports locally in your browser.";
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ThreatHawk Security Log Analyzer",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Any",
+  "url": "https://threathawk.net/tools/log-analyzer/",
+  "image": "https://threathawk.net/assets/logo.svg",
+  "description": "Analyze security logs, extract IOCs, and identify attack patterns locally with ThreatHawk.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+  },
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalUrl="https://threathawk.net/tools/log-analyzer/"
+  schema={schema}
+>
+  <!-- Page Header -->
+  <section class="th-page-header">
+    <div class="container th-page-header-inner">
+      <div class="th-breadcrumb">
+        <a href="/">ThreatHawk</a>
+        <span>/</span>
+        <a href="/#modules">Tools</a>
+        <span>/</span>
+        <span style="color: var(--color-ink);">Log Analysis</span>
+      </div>
+      <div class="th-header-title-row">
+        <div>
+          <span class="mono-eyebrow">Security Information &amp; Event Parser</span>
+          <h1 class="heading-lg" style="margin-top: 4px;">Security Log Analysis &amp; IOC Extractor</h1>
+          <p style="margin-top: 6px; max-width: 680px;">
+            Parse SSH auth, Syslog, Apache, and Nginx logs locally. Automatically identify brute force attempts, SQLi, XSS, and command injection, and extract indicators of compromise (IOCs).
+          </p>
+        </div>
+        <div class="th-header-actions">
+          <button type="button" id="sampleBtn" class="btn-app-ghost">
+            <i class="fa-solid fa-flask" aria-hidden="true"></i>
+            <span>Load Sample SSH &amp; Web Log</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="log-workspace">
+    <div class="container">
+      <!-- Upload & Action Bar -->
+      <div class="log-upload-card">
+        <div class="log-drop-zone" id="dropZone">
+          <input type="file" id="logFile" accept=".txt,.log,.csv" aria-label="Upload security log file" />
+          <i class="fa-regular fa-file-lines" style="font-size: 32px; color: var(--color-link); margin-bottom: 8px;" aria-hidden="true"></i>
+          <h3 class="heading-md" style="font-size: 15px;" id="logFileLabel">Drop Log File (TXT, LOG, CSV) or Click to Browse</h3>
+          <p style="font-size: 12px; color: var(--color-mute); margin-top: 4px;">Files are parsed entirely in local browser memory. No logs are ever uploaded to remote servers.</p>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" id="uploadBtn" class="btn-primary" style="height: 38px; border-radius: var(--radius-sm); font-size: 13px;">
+            <i class="fa-solid fa-play" aria-hidden="true"></i>
+            <span>Analyze Log Stream</span>
+          </button>
+          <button type="button" id="clearBtn" class="btn-app-ghost" style="height: 38px; font-size: 13px;">
+            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Overview Metrics Grid -->
+      <div class="log-metrics-grid" aria-label="Log Stream Metrics">
+        <div class="log-metric-card">
+          <span class="metric-label">Total Events</span>
+          <span class="metric-val" id="totalEvents">0</span>
+        </div>
+        <div class="log-metric-card">
+          <span class="metric-label">Failed Logins</span>
+          <span class="metric-val" id="failedLogins" style="color: var(--color-warning-deep);">0</span>
+        </div>
+        <div class="log-metric-card">
+          <span class="metric-label">Suspicious IPs</span>
+          <span class="metric-val" id="suspiciousIPs" style="color: #dc2626;">0</span>
+        </div>
+        <div class="log-metric-card">
+          <span class="metric-label">Critical Attack Events</span>
+          <span class="metric-val" id="criticalAlerts" style="color: var(--color-error);">0</span>
+        </div>
+      </div>
+
+      <!-- Incident Dashboard Layout -->
+      <div class="log-dashboard-grid">
+        <!-- Left: Threat Score & Active Alerts -->
+        <div style="display: flex; flex-direction: column; gap: var(--spacing-lg);">
+          <aside class="threat-score-card">
+            <span class="panel-label">Incident Threat Rating</span>
+            <div class="threat-dial-wrap">
+              <svg class="threat-dial-svg" viewBox="0 0 140 140" aria-hidden="true">
+                <circle class="threat-dial-bg" cx="70" cy="70" r="60"></circle>
+                <circle class="threat-dial-fill" id="threatDial" cx="70" cy="70" r="60"></circle>
+              </svg>
+              <div class="threat-dial-text">
+                <div id="threatScore">0</div>
+                <div id="threatLevel">Not Analyzed</div>
+              </div>
+            </div>
+          </aside>
+
+          <div class="alerts-card">
+            <h3 class="heading-md" style="font-size: 15px; display:flex; align-items:center; gap:6px;">
+              <i class="fa-solid fa-bell" style="color: var(--color-error);" aria-hidden="true"></i>
+              <span>Security Alerts</span>
+            </h3>
+            <div id="alertPanel">
+              <p style="color: var(--color-mute); font-size: 13px;">No events loaded.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Extracted IOCs & Event Log Table -->
+        <div>
+          <!-- Extracted IOCs -->
+          <div class="ioc-card">
+            <div class="ioc-header">
+              <h3 class="heading-md" style="font-size: 15px;">Extracted Indicators of Compromise (IOCs)</h3>
+              <span id="iocCount" class="mono-eyebrow" style="font-size: 11px;">0 indicators</span>
+            </div>
+            <div class="ioc-list" id="iocList"></div>
+          </div>
+
+          <!-- Event Log Table -->
+          <div class="log-table-container">
+            <div class="log-table-controls">
+              <div style="display:flex; align-items:center; gap:8px; flex:1; max-width:400px;">
+                <input type="text" id="searchInput" class="text-input" placeholder="Search events, IPs, rules…" style="height:34px;" />
+                <select id="severityFilter" class="select-input" style="height:34px; width:120px;">
+                  <option value="All">All Severities</option>
+                  <option value="Critical">Critical</option>
+                  <option value="Warning">Warning</option>
+                  <option value="Info">Info</option>
+                </select>
+              </div>
+              <button type="button" id="exportReportBtn" class="btn-app-ghost" style="height:34px; font-size:12px;">
+                <i class="fa-solid fa-download" aria-hidden="true"></i>
+                <span>Export CSV Report</span>
+              </button>
+            </div>
+            <table class="log-table">
+              <thead>
+                <tr>
+                  <th style="width: 100px;">Time</th>
+                  <th style="width: 80px;">Severity</th>
+                  <th style="width: 140px;">Rule Match</th>
+                  <th style="width: 130px;">Source IP</th>
+                  <th>Raw Event Log</th>
+                </tr>
+              </thead>
+              <tbody id="eventTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../scripts/tools/log-analyzer.js"></script>
+</BaseLayout>

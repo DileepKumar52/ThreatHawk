@@ -1,0 +1,361 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "ThreatHawk Cybersecurity Guides",
+  "url": "https://threathawk.net/guides/",
+  "description": "Practical cybersecurity guides and tutorials covering phishing, malicious URLs, password security, hash analysis, security logs and data encoding.",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "ThreatHawk",
+    "url": "https://threathawk.net/"
+  }
+};
+---
+
+<BaseLayout
+  title="Cybersecurity Guides & Tutorials | ThreatHawk"
+  description="Explore practical cybersecurity guides from ThreatHawk covering phishing, malicious URLs, password security, hashes, security logs, encoding and online safety."
+  canonicalUrl="https://threathawk.net/guides/"
+  schema={schema}
+>
+  <!-- Hero Section -->
+  <section class="guides-hero">
+    <div class="hero-glow hero-glow-one"></div>
+    <div class="hero-glow hero-glow-two"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        ThreatHawk Knowledge Center
+      </div>
+
+      <h1>
+        Cybersecurity knowledge
+        <span>built for practical use.</span>
+      </h1>
+
+      <p class="hero-description">
+        Learn how digital threats work, how to recognize suspicious activity and how to protect yourself using practical, understandable cybersecurity guides.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#latest-guides" class="primary-button">
+          Explore Guides
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="/#modules" class="secondary-button">
+          Explore Security Tools
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <strong>Practical</strong>
+          <span>Security knowledge</span>
+        </div>
+        <div class="hero-stat">
+          <strong>Free</strong>
+          <span>No registration</span>
+        </div>
+        <div class="hero-stat">
+          <strong>ThreatHawk</strong>
+          <span>Tool-integrated learning</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Guide Section -->
+  <section class="featured-section" id="featured-guide">
+    <div class="section-heading">
+      <div>
+        <span class="section-label">Featured Guide</span>
+        <h2>Start with the threats people encounter every day.</h2>
+      </div>
+      <p>
+        Practical explanations designed to help you identify suspicious activity before it becomes a security incident.
+      </p>
+    </div>
+
+    <article class="featured-card">
+      <div class="featured-visual">
+        <div class="visual-grid"></div>
+        <div class="featured-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3 12h18"></path>
+            <path d="M12 3a14 14 0 0 1 0 18"></path>
+            <path d="M12 3a14 14 0 0 0 0 18"></path>
+          </svg>
+        </div>
+        <span class="visual-tag">URL Security</span>
+      </div>
+
+      <div class="featured-content">
+        <div class="article-meta">
+          <span>Phishing Protection</span>
+          <span class="meta-separator">•</span>
+          <span>8 min read</span>
+        </div>
+
+        <h3>
+          How to Check if a URL Is Safe: 10 Signs of a Malicious or Phishing Link
+        </h3>
+
+        <p>
+          Learn how to inspect domains, suspicious subdomains, HTTPS indicators, shortened links, misleading URLs and other warning signs before opening an unknown link.
+        </p>
+
+        <div class="featured-footer">
+          <span class="coming-soon">Featured ThreatHawk Guide</span>
+          <a href="/guides/how-to-check-if-a-url-is-safe/" class="read-guide">
+            Read Guide <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- Categories Section -->
+  <section class="categories-section" id="guide-categories">
+    <div class="section-heading">
+      <div>
+        <span class="section-label">Knowledge Areas</span>
+        <h2>Explore cybersecurity by topic.</h2>
+      </div>
+      <p>
+        ThreatHawk guides connect security concepts with the practical tools used to investigate them.
+      </p>
+    </div>
+
+    <div class="category-grid">
+      <!-- 01 URL Security -->
+      <article class="category-card">
+        <div class="category-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3 12h18"></path>
+            <path d="M12 3a14 14 0 0 1 0 18"></path>
+            <path d="M12 3a14 14 0 0 0 0 18"></path>
+          </svg>
+        </div>
+        <span class="category-number">01</span>
+        <h3>URL &amp; Phishing Security</h3>
+        <p>
+          Understand malicious links, domain impersonation, suspicious redirects and common phishing techniques.
+        </p>
+        <a href="/tools/url-analyzer/">Open URL Analyzer →</a>
+      </article>
+
+      <!-- 02 Password Security -->
+      <article class="category-card">
+        <div class="category-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="10" width="16" height="10" rx="2"></rect>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+            <path d="M12 14v2"></path>
+          </svg>
+        </div>
+        <span class="category-number">02</span>
+        <h3>Password Security</h3>
+        <p>
+          Learn what makes passwords weak, how password attacks work and how to build stronger authentication habits.
+        </p>
+        <a href="/tools/password-analyzer/">Open Password Intelligence →</a>
+      </article>
+
+      <!-- 03 Hashes & Digital Forensics -->
+      <article class="category-card">
+        <div class="category-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 3 8 21"></path>
+            <path d="m16 3-2 18"></path>
+            <path d="M4 9h16"></path>
+            <path d="M3 15h16"></path>
+          </svg>
+        </div>
+        <span class="category-number">03</span>
+        <h3>Hashes &amp; Digital Forensics</h3>
+        <p>
+          Explore cryptographic hashes, integrity checking, forensic identification and investigative workflows.
+        </p>
+        <a href="/tools/hash-analyzer/">Open Hash Analyzer →</a>
+      </article>
+
+      <!-- 04 SOC & Log Analysis -->
+      <article class="category-card">
+        <div class="category-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3h9l3 3v15H6z"></path>
+            <path d="M14 3v4h4"></path>
+            <path d="M9 12h6"></path>
+            <path d="M9 16h6"></path>
+          </svg>
+        </div>
+        <span class="category-number">04</span>
+        <h3>SOC &amp; Log Analysis</h3>
+        <p>
+          Learn how analysts investigate authentication events, failed logins, suspicious IPs and security indicators.
+        </p>
+        <a href="/tools/log-analyzer/">Open Log Analysis →</a>
+      </article>
+
+      <!-- 05 Encoding & Data Analysis -->
+      <article class="category-card">
+        <div class="category-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m8 9-4 3 4 3"></path>
+            <path d="m16 9 4 3-4 3"></path>
+            <path d="m14 5-4 14"></path>
+          </svg>
+        </div>
+        <span class="category-number">05</span>
+        <h3>Encoding &amp; Data Analysis</h3>
+        <p>
+          Understand Base64, hexadecimal, binary, URL encoding and other representations encountered during analysis.
+        </p>
+        <a href="/tools/encoder-decoder/">Open Encoder &amp; Decoder →</a>
+      </article>
+
+      <!-- 06 Cybersecurity Fundamentals -->
+      <article class="category-card">
+        <div class="category-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3 4.5 6v5.2c0 4.7 3.2 8.3 7.5 9.8 4.3-1.5 7.5-5.1 7.5-9.8V6z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+        <span class="category-number">06</span>
+        <h3>Cybersecurity Fundamentals</h3>
+        <p>
+          Build practical security knowledge around common threats, safe browsing, privacy and defensive habits.
+        </p>
+        <span class="category-status">More guides coming</span>
+      </article>
+    </div>
+  </section>
+
+  <!-- Latest Guides Section -->
+  <section class="latest-section" id="latest-guides">
+    <div class="section-heading">
+      <div>
+        <span class="section-label">Latest Guides</span>
+        <h2>Practical security, without the textbook fog.</h2>
+      </div>
+      <p>
+        New ThreatHawk guides will focus on questions people actually search for and problems security learners actually encounter.
+      </p>
+    </div>
+
+    <div class="guide-grid">
+      <!-- Guide 1 -->
+      <article class="guide-card featured-guide-card">
+        <div class="guide-card-top">
+          <span class="guide-topic">URL Security</span>
+          <span class="guide-read-time">8 min</span>
+        </div>
+        <h3>How to Check if a URL Is Safe</h3>
+        <p>
+          Ten practical signs that can help identify phishing, malicious and deceptive URLs before you open them.
+        </p>
+        <a href="/guides/how-to-check-if-a-url-is-safe/" class="guide-link">Read guide →</a>
+      </article>
+
+      <!-- Guide 2 -->
+      <article class="guide-card">
+        <div class="guide-card-top">
+          <span class="guide-topic">Password Security</span>
+          <span class="guide-read-time">9 min</span>
+        </div>
+        <h3>What Makes a Password Strong?</h3>
+        <p>
+          A practical breakdown of password length, entropy, reuse, passphrases and common password attacks.
+        </p>
+        <a href="/guides/what-makes-a-password-strong/" class="guide-link">Read guide →</a>
+      </article>
+
+      <!-- Guide 3 -->
+      <article class="guide-card">
+        <div class="guide-card-top">
+          <span class="guide-topic">Digital Forensics</span>
+          <span class="guide-read-time">10 min</span>
+        </div>
+        <h3>MD5 vs SHA-1 vs SHA-256 vs SHA-512</h3>
+        <p>
+          Understand how common cryptographic hashes differ, how their lengths help with identification, and where analysts encounter them in investigations.
+        </p>
+        <a href="/guides/md5-vs-sha1-vs-sha256-vs-sha512/" class="guide-link">Read guide →</a>
+      </article>
+
+      <!-- Guide 4 -->
+      <article class="guide-card">
+        <div class="guide-card-top">
+          <span class="guide-topic">SOC &amp; Log Analysis</span>
+          <span class="guide-read-time">10 min</span>
+        </div>
+        <h3>How to Read Security Logs</h3>
+        <p>
+          Learn how to interpret timestamps, IP addresses, failed logins, HTTP events, suspicious patterns and common indicators used during SOC investigations.
+        </p>
+        <a href="/guides/how-to-read-security-logs/" class="guide-link">Read guide →</a>
+      </article>
+
+      <!-- Guide 5 -->
+      <article class="guide-card">
+        <div class="guide-card-top">
+          <span class="guide-topic">Encoding &amp; Data Analysis</span>
+          <span class="guide-read-time">9 min</span>
+        </div>
+        <h3>What Is Base64 Encoding?</h3>
+        <p>
+          Learn how Base64 works, how to recognize encoded data, why Base64 is not encryption and where it appears in cybersecurity investigations.
+        </p>
+        <a href="/guides/what-is-base64-encoding/" class="guide-link">Read guide →</a>
+      </article>
+
+      <!-- Guide 6 -->
+      <article class="guide-card">
+        <div class="guide-card-top">
+          <span class="guide-topic">SOC &amp; Incident Response</span>
+          <span class="guide-read-time">10 min</span>
+        </div>
+        <h3>What Are Indicators of Compromise (IOCs)?</h3>
+        <p>
+          Learn the main IOC types, practical examples, how SOC analysts use them and how to investigate suspicious indicators in context.
+        </p>
+        <a href="/guides/what-are-indicators-of-compromise/" class="guide-link">Read guide →</a>
+      </article>
+
+      <!-- Guide 7 -->
+      <article class="guide-card">
+        <div class="guide-card-top">
+          <span class="guide-topic">Phishing Protection</span>
+          <span class="guide-read-time">11 min</span>
+        </div>
+        <h3>What Is Phishing? How Phishing Attacks Actually Work</h3>
+        <p>
+          Learn how phishing attacks work, why they succeed, common phishing techniques, warning signs and what to do after clicking a suspicious link.
+        </p>
+        <a href="/guides/what-is-phishing/" class="guide-link">Read guide →</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- Tools CTA Section -->
+  <section class="tools-cta">
+    <div class="cta-glow"></div>
+    <div class="cta-content">
+      <span class="section-label">Learn. Then investigate.</span>
+      <h2>Put the knowledge into practice.</h2>
+      <p>
+        ThreatHawk combines practical cybersecurity education with free browser-based tools for hands-on security analysis.
+      </p>
+      <a href="/#modules" class="primary-button">
+        Explore ThreatHawk Tools <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,228 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import "../../../styles/tools/hash-analyzer.css";
+
+const title = "Cryptographic Hash Identifier & Live Generator | ThreatHawk";
+const description = "Identify MD5, SHA-1, SHA-256, SHA-512, Bcrypt, Argon2 hashes, validate hex integrity, detect duplicates, and compute Web Crypto digests locally with ThreatHawk.";
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ThreatHawk Hash Analyzer",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Any",
+  "url": "https://threathawk.net/tools/hash-analyzer/",
+  "image": "https://threathawk.net/assets/logo.svg",
+  "description": "Identify cryptographic hash algorithms, detect duplicates, and compute Web Crypto digests locally with ThreatHawk.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+  },
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalUrl="https://threathawk.net/tools/hash-analyzer/"
+  schema={schema}
+>
+  <!-- Page Header -->
+  <section class="th-page-header">
+    <div class="container th-page-header-inner">
+      <div class="th-breadcrumb">
+        <a href="/">ThreatHawk</a>
+        <span>/</span>
+        <a href="/#modules">Tools</a>
+        <span>/</span>
+        <span style="color: var(--color-ink);">Hash Analyzer &amp; Generator</span>
+      </div>
+      <div class="th-header-title-row">
+        <div>
+          <span class="mono-eyebrow">Cryptographic Identification &amp; Hashing Suite</span>
+          <h1 class="heading-lg" style="margin-top: 4px;">Hash Analyzer &amp; Generator</h1>
+          <p style="margin-top: 6px; max-width: 680px;">
+            Identify MD5, SHA-1, SHA-256, SHA-512, Bcrypt, and Argon2 hash patterns, detect duplicate digests across bulk log files, and calculate live Web Crypto digests locally.
+          </p>
+        </div>
+        <div class="th-header-actions">
+          <button type="button" class="btn-app-ghost info-button" data-popup="aboutPopup">
+            <i class="fa-regular fa-circle-question" aria-hidden="true"></i>
+            <span>Algorithm Reference</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="hash-workspace">
+    <div class="container">
+      <!-- Mode Tabs -->
+      <div class="hash-tabs-bar" role="tablist">
+        <button type="button" id="tabIdentifier" class="tab-btn active" role="tab" aria-selected="true">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <span>Identify &amp; Audit Hashes</span>
+        </button>
+        <button type="button" id="tabGenerator" class="tab-btn" role="tab" aria-selected="false">
+          <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+          <span>Live Hash Generator</span>
+        </button>
+      </div>
+
+      <!-- Panel 1: Hash Identifier & Batch Audit -->
+      <div id="panelIdentifier">
+        <div class="input-section-grid">
+          <!-- Drop Zone Card -->
+          <div class="drop-zone-card" id="dropZone">
+            <input type="file" id="hashFiles" accept=".txt,.csv,.log" aria-label="Drop or upload hash files" />
+            <i class="fa-regular fa-file-code" style="font-size: 32px; color: var(--color-link);" aria-hidden="true"></i>
+            <h3 class="heading-md" style="font-size: 15px;">Drop File or Click to Upload</h3>
+            <p style="font-size: 12px; color: var(--color-mute);">Supports TXT, CSV, and LOG files (hashes separated by newlines or commas).</p>
+          </div>
+
+          <!-- Textarea Card -->
+          <div class="hash-textarea-card">
+            <label for="hashInput" style="font-weight: 600; font-size: 13px;">Or Paste Hashes Directly</label>
+            <textarea
+              id="hashInput"
+              class="hash-textarea"
+              placeholder="Paste hashes here (one per line, comma or space-separated)…&#10;5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8&#10;098f6bcd4621d373cade4e832627b4f6"
+              spellcheck="false"
+            ></textarea>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+              <button type="button" id="analyzeBtn" class="btn-primary" style="height:38px; border-radius:var(--radius-sm); font-size:13px;">
+                <i class="fa-solid fa-play" aria-hidden="true"></i>
+                <span>Identify Hashes</span>
+              </button>
+              <button type="button" id="clearBtn" class="btn-app-ghost" style="height:38px; font-size:13px;">
+                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                <span>Clear</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Metrics Strip -->
+        <div class="hash-metrics-strip" aria-label="Analysis Counts">
+          <div class="hash-metric-box">
+            <span class="metric-label">Total Hashes</span>
+            <span class="metric-val" id="totalHashes">0</span>
+          </div>
+          <div class="hash-metric-box">
+            <span class="metric-label">Valid Hashes</span>
+            <span class="metric-val" id="validHashes" style="color: var(--color-success-alt);">0</span>
+          </div>
+          <div class="hash-metric-box">
+            <span class="metric-label">Invalid Strings</span>
+            <span class="metric-val" id="invalidHashes" style="color: var(--color-error);">0</span>
+          </div>
+          <div class="hash-metric-box">
+            <span class="metric-label">Duplicates Found</span>
+            <span class="metric-val" id="duplicateHashes" style="color: var(--color-warning);">0</span>
+          </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="hash-table-container">
+          <div class="hash-table-header">
+            <h3 class="heading-md" style="font-size: 15px;">Analysis Results</h3>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" id="exportTxtBtn" class="btn-app-ghost" style="height:32px; font-size:12px;">Export TXT</button>
+              <button type="button" id="exportCsvBtn" class="btn-app-ghost" style="height:32px; font-size:12px;">Export CSV</button>
+              <button type="button" id="exportJsonBtn" class="btn-app-ghost" style="height:32px; font-size:12px;">Export JSON</button>
+            </div>
+          </div>
+          <table class="hash-table">
+            <thead>
+              <tr>
+                <th style="width: 50px;">#</th>
+                <th>Hash String</th>
+                <th>Identified Algorithm</th>
+                <th>Status</th>
+                <th style="width: 90px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="hashResultsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Panel 2: Live Browser Native Hash Generator -->
+      <div id="panelGenerator" style="display: none;">
+        <div class="generator-card">
+          <div>
+            <label for="plainTextInput" style="font-weight: 600; font-size: 14px; display: block; margin-bottom: 8px;">
+              Input Text to Hash in Real Time (Web Crypto API)
+            </label>
+            <textarea
+              id="plainTextInput"
+              class="textarea-input"
+              style="height: 100px; font-family: var(--font-mono); font-size: 14px;"
+              placeholder="Type or paste any string to instantly compute digests locally…"
+              spellcheck="false"
+            ></textarea>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="generator-result-row">
+              <span class="gen-algo-tag">SHA-256</span>
+              <span class="gen-hash-val" id="genSha256">—</span>
+              <button type="button" class="btn-app-ghost" style="height:30px; padding:0 10px; font-size:12px;" onclick="window.ThreatHawk.copyToClipboard(document.getElementById('genSha256').textContent, 'SHA-256 copied')">
+                <i class="fa-regular fa-copy" aria-hidden="true"></i> Copy
+              </button>
+            </div>
+
+            <div class="generator-result-row">
+              <span class="gen-algo-tag">SHA-512</span>
+              <span class="gen-hash-val" id="genSha512">—</span>
+              <button type="button" class="btn-app-ghost" style="height:30px; padding:0 10px; font-size:12px;" onclick="window.ThreatHawk.copyToClipboard(document.getElementById('genSha512').textContent, 'SHA-512 copied')">
+                <i class="fa-regular fa-copy" aria-hidden="true"></i> Copy
+              </button>
+            </div>
+
+            <div class="generator-result-row">
+              <span class="gen-algo-tag">SHA-384</span>
+              <span class="gen-hash-val" id="genSha384">—</span>
+              <button type="button" class="btn-app-ghost" style="height:30px; padding:0 10px; font-size:12px;" onclick="window.ThreatHawk.copyToClipboard(document.getElementById('genSha384').textContent, 'SHA-384 copied')">
+                <i class="fa-regular fa-copy" aria-hidden="true"></i> Copy
+              </button>
+            </div>
+
+            <div class="generator-result-row">
+              <span class="gen-algo-tag">SHA-1</span>
+              <span class="gen-hash-val" id="genSha1">—</span>
+              <button type="button" class="btn-app-ghost" style="height:30px; padding:0 10px; font-size:12px;" onclick="window.ThreatHawk.copyToClipboard(document.getElementById('genSha1').textContent, 'SHA-1 copied')">
+                <i class="fa-regular fa-copy" aria-hidden="true"></i> Copy
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Knowledge Data -->
+  <script is:inline>
+    window.knowledgeData = {
+      aboutPopup: {
+        title: "Cryptographic Hash Reference",
+        content: `
+          <p>Cryptographic hash identification evaluates format, length, and signature headers:</p>
+          <ul>
+            <li><strong>MD5 / NTLM (32 hex):</strong> 128-bit digests. Deprecated for collision resistance, still prevalent in legacy systems and file integrity checking.</li>
+            <li><strong>SHA-1 (40 hex):</strong> 160-bit digest. Deprecated for digital signatures.</li>
+            <li><strong>SHA-256 (64 hex):</strong> Modern industry standard for TLS certificates, blockchain, and binary verification.</li>
+            <li><strong>Bcrypt ($2a$, $2b$):</strong> Adaptive password hashing designed to resist GPU/ASIC acceleration.</li>
+            <li><strong>Argon2 ($argon2id$):</strong> Winner of the Password Hashing Competition (PHC), memory-hard algorithm resisting hardware brute force.</li>
+          </ul>
+        `,
+      },
+    };
+  </script>
+
+  <script src="../../../scripts/tools/hash-analyzer.js"></script>
+</BaseLayout>

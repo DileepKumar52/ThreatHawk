@@ -1,0 +1,184 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import "../../../styles/tools/encoder-decoder.css";
+
+const title = "Universal Data Encoder, Decoder & JWT Inspector | ThreatHawk";
+const description = "Encode and decode Base64, Base64URL, Hexadecimal, Binary, URL percent-encoding, HTML entities, and inspect JWT tokens locally in your browser with ThreatHawk.";
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ThreatHawk Encoder & Decoder",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Any",
+  "url": "https://threathawk.net/tools/encoder-decoder/",
+  "image": "https://threathawk.net/assets/logo.svg",
+  "description": "Universal data encoder and decoder supporting Base64, Hex, URL, Binary, HTML entities, and JWT inspection.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+  },
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalUrl="https://threathawk.net/tools/encoder-decoder/"
+  schema={schema}
+>
+  <!-- Page Header -->
+  <section class="th-page-header">
+    <div class="container th-page-header-inner">
+      <div class="th-breadcrumb">
+        <a href="/">ThreatHawk</a>
+        <span>/</span>
+        <a href="/#modules">Tools</a>
+        <span>/</span>
+        <span style="color: var(--color-ink);">Encoder &amp; Decoder</span>
+      </div>
+      <div class="th-header-title-row">
+        <div>
+          <span class="mono-eyebrow">Data Transformation &amp; Token Inspector</span>
+          <h1 class="heading-lg" style="margin-top: 4px;">Universal Encoder, Decoder &amp; JWT Inspector</h1>
+          <p style="margin-top: 6px; max-width: 680px;">
+            Convert text, binary artifacts, and payload strings across Base64, Hexadecimal, URL, Binary, and HTML entities with guaranteed UTF-8 safety and JSON Web Token (JWT) inspection.
+          </p>
+        </div>
+        <div class="th-header-actions">
+          <button type="button" class="btn-app-ghost info-button" data-popup="aboutPopup">
+            <i class="fa-regular fa-circle-question" aria-hidden="true"></i>
+            <span>Encoding Formats</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="encoder-workspace">
+    <div class="container">
+      <!-- Format & Mode Selection Toolbar -->
+      <div class="encoder-toolbar">
+        <div class="format-selection-group" role="tablist">
+          <button type="button" class="format-pill-btn active" data-format="base64">Base64</button>
+          <button type="button" class="format-pill-btn" data-format="base64url">Base64URL</button>
+          <button type="button" class="format-pill-btn" data-format="hex">Hexadecimal</button>
+          <button type="button" class="format-pill-btn" data-format="url">URL Percent</button>
+          <button type="button" class="format-pill-btn" data-format="jwt">JWT Inspector</button>
+          <button type="button" class="format-pill-btn" data-format="html">HTML Entities</button>
+          <button type="button" class="format-pill-btn" data-format="binary">Binary (8-bit)</button>
+          <button type="button" class="format-pill-btn" data-format="rot13">ROT13</button>
+        </div>
+
+        <div class="operation-toggle-group">
+          <button type="button" id="opEncode" class="op-toggle-btn active">Encode</button>
+          <button type="button" id="opDecode" class="op-toggle-btn">Decode</button>
+        </div>
+      </div>
+
+      <!-- Dual Editor Grid -->
+      <div class="dual-editor-grid">
+        <!-- Input Panel -->
+        <div class="editor-card">
+          <div class="editor-card-header">
+            <span class="editor-title" id="inputPanelTitle">Input Data</span>
+            <button type="button" id="clearBtn" class="btn-app-ghost" style="height: 24px; padding: 0 6px; font-size: 11px;">
+              <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Clear
+            </button>
+          </div>
+          <textarea
+            id="inputText"
+            class="editor-textarea"
+            placeholder="Enter text, hex bytes, or encoded payload to transform…"
+            spellcheck="false"
+          ></textarea>
+          <div class="editor-card-footer">
+            <span id="inputCharCount">0 chars</span>
+            <span id="inputByteCount">0 bytes</span>
+          </div>
+        </div>
+
+        <!-- Swap Center Action -->
+        <div class="editor-middle-actions">
+          <button type="button" id="swapBtn" class="swap-btn" aria-label="Swap input and output content" title="Swap input and output">
+            <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Output Panel -->
+        <div class="editor-card">
+          <div class="editor-card-header">
+            <span class="editor-title" id="outputPanelTitle">Transformed Output</span>
+            <div style="display: flex; gap: 4px;">
+              <button type="button" id="copyOutputBtn" class="btn-app-ghost" style="height: 24px; padding: 0 6px; font-size: 11px;">
+                <i class="fa-regular fa-copy" aria-hidden="true"></i> Copy
+              </button>
+              <button type="button" id="downloadOutputBtn" class="btn-app-ghost" style="height: 24px; padding: 0 6px; font-size: 11px;">
+                <i class="fa-solid fa-download" aria-hidden="true"></i> Download
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="outputText"
+            class="editor-textarea"
+            placeholder="Transformed output appears here in real time…"
+            readonly
+            spellcheck="false"
+          ></textarea>
+          <div class="editor-card-footer">
+            <span id="outputCharCount">0 chars</span>
+            <span id="outputByteCount">0 bytes</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- JWT Inspector Card (Displayed when JWT format or token is detected) -->
+      <div class="jwt-inspector-card" id="jwtInspectorCard" style="display: none;">
+        <h3 class="heading-md" style="font-size: 16px; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-shield-halved" style="color: var(--color-link);" aria-hidden="true"></i>
+          <span>JSON Web Token (JWT) Decoded Claims</span>
+        </h3>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md);">
+          <div>
+            <span class="jwt-section-title">Token Header (JOSE)</span>
+            <pre class="jwt-code-box" id="jwtHeaderBox"></pre>
+          </div>
+          <div>
+            <span class="jwt-section-title">Decoded Payload Claims</span>
+            <pre class="jwt-code-box" id="jwtPayloadBox"></pre>
+          </div>
+        </div>
+
+        <div>
+          <span class="jwt-section-title">Token Lifecycle &amp; Timestamps</span>
+          <pre class="jwt-code-box" id="jwtMetaBox" style="max-height: 100px; color: var(--color-mute);"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Knowledge Data -->
+  <script is:inline>
+    window.knowledgeData = {
+      aboutPopup: {
+        title: "Data Encoding Standards",
+        content: `
+          <p>Encoding transforms binary data into ASCII text representations for safe transport over text-based protocols:</p>
+          <ul>
+            <li><strong>Base64 (RFC 4648):</strong> Encodes binary into 64 printable characters with '=' padding.</li>
+            <li><strong>Base64URL:</strong> Replaces '+' and '/' with '-' and '_' to prevent URL delimiter conflicts.</li>
+            <li><strong>Hexadecimal:</strong> Base16 representation of bytes, standard for raw payload inspections.</li>
+            <li><strong>JWT (RFC 7519):</strong> Compact URL-safe means of representing claims between two parties.</li>
+          </ul>
+        `,
+      },
+    };
+  </script>
+
+  <script src="../../../scripts/tools/encoder-decoder.js"></script>
+</BaseLayout>

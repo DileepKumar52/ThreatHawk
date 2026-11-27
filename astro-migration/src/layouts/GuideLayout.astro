@@ -1,0 +1,138 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  title: string;
+  titleHtml?: string;
+  description: string;
+  category: string;
+  readTime: string;
+  publishDate: string;
+  updateDate?: string;
+  breadcrumbCategory: string;
+  intro: string;
+  schema?: Record<string, any> | Array<Record<string, any>>;
+  canonicalUrl?: string;
+}
+
+const {
+  title,
+  titleHtml,
+  description,
+  category,
+  readTime,
+  publishDate,
+  updateDate,
+  breadcrumbCategory,
+  intro,
+  schema,
+  canonicalUrl,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  schema={schema}
+  type="article"
+>
+  <!-- Reading Progress Indicator -->
+  <div class="reading-progress-bar" id="readingProgress" aria-hidden="true"></div>
+
+  <div class="article-page">
+    <!-- Article Hero -->
+    <section class="article-hero">
+      <div class="article-container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span>›</span>
+          <a href="/guides/">Guides</a>
+          <span>›</span>
+          <span>{breadcrumbCategory}</span>
+        </nav>
+
+        <div class="article-meta-top">
+          <span class="article-category">{category}</span>
+          <span class="meta-dot">•</span>
+          <span>{readTime}</span>
+        </div>
+
+        {titleHtml ? (
+          <h1 set:html={titleHtml} />
+        ) : (
+          <h1>{title}</h1>
+        )}
+
+        <p class="article-intro">{intro}</p>
+
+        <div class="article-details">
+          <span>Published {publishDate}</span>
+          {updateDate && (
+            <>
+              <span class="meta-dot">•</span>
+              <span>Updated {updateDate}</span>
+            </>
+          )}
+          <span class="meta-dot">•</span>
+          <span>By ThreatHawk</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Article Content Grid -->
+    <div class="article-layout">
+      <aside class="article-sidebar">
+        <slot name="toc" />
+      </aside>
+      <article class="article-content">
+        <slot />
+      </article>
+    </div>
+  </div>
+
+  <script is:inline>
+    // Reading progress bar calculation & TOC observer
+    (function () {
+      const progressBar = document.getElementById("readingProgress");
+      if (progressBar) {
+        window.addEventListener("scroll", () => {
+          const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+          if (totalHeight > 0) {
+            const progress = (window.scrollY / totalHeight) * 100;
+            progressBar.style.width = Math.min(100, Math.max(0, progress)) + "%";
+          }
+        }, { passive: true });
+      }
+
+      // TOC active link observer
+      const tocLinks = document.querySelectorAll(".toc-card nav a");
+      if (tocLinks.length > 0) {
+        const sections = [];
+        tocLinks.forEach(link => {
+          const href = link.getAttribute("href");
+          if (href && href.startsWith("#")) {
+            const el = document.getElementById(href.slice(1));
+            if (el) sections.push({ link, el });
+          }
+        });
+
+        if (sections.length > 0 && "IntersectionObserver" in window) {
+          const observer = new IntersectionObserver(
+            entries => {
+              entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                  tocLinks.forEach(l => l.classList.remove("active"));
+                  const match = sections.find(s => s.el === entry.target);
+                  if (match) match.link.classList.add("active");
+                }
+              });
+            },
+            { rootMargin: "-80px 0px -60% 0px", threshold: 0 }
+          );
+          sections.forEach(s => observer.observe(s.el));
+        }
+      }
+    })();
+  </script>
+</BaseLayout>

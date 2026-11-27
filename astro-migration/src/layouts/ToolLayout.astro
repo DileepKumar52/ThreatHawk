@@ -1,0 +1,65 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  toolName: string;
+  eyebrow?: string;
+  subtitle?: string;
+  privacyBadge?: string;
+  schema?: Record<string, any> | Array<Record<string, any>>;
+  canonicalUrl?: string;
+}
+
+const {
+  title,
+  description,
+  toolName,
+  eyebrow = "LOCAL-FIRST MODULE",
+  subtitle,
+  privacyBadge = "100% Client-Side",
+  schema,
+  canonicalUrl,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  schema={schema}
+>
+  <section class="th-page-header">
+    <div class="container th-page-header-inner">
+      <div class="th-breadcrumb">
+        <a href="/">ThreatHawk</a>
+        <span>/</span>
+        <a href="/#modules">Tools</a>
+        <span>/</span>
+        <span class="current">{toolName}</span>
+      </div>
+
+      <div class="th-page-header-title-row">
+        <div class="th-page-title-group">
+          <span class="mono-eyebrow">{eyebrow}</span>
+          <h1 class="display-xl">{toolName}</h1>
+        </div>
+        <div class="th-page-badges">
+          <span class="th-badge-privacy">
+            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {privacyBadge}
+          </span>
+          <span class="th-badge-sec">Zero Telemetry</span>
+        </div>
+      </div>
+
+      {subtitle && (
+        <p class="body-lg" style="max-width: 760px; color: var(--color-body);">
+          {subtitle}
+        </p>
+      )}
+    </div>
+  </section>
+
+  <slot />
+</BaseLayout>

@@ -1,0 +1,218 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import "../../../styles/tools/password-analyzer.css";
+
+const title = "Free Password Strength Checker & Crack Time Estimator | ThreatHawk";
+const description = "Use ThreatHawk's free Password Strength Checker to analyze password security, calculate entropy, estimate offline crack time across GPU clusters, and generate stronger passwords locally in your browser.";
+
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "ThreatHawk Password Intelligence",
+    "applicationCategory": "SecurityApplication",
+    "applicationSubCategory": "Password Strength Analyzer",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript and a modern web browser",
+    "url": "https://threathawk.net/tools/password-analyzer/",
+    "image": "https://threathawk.net/assets/logo.svg",
+    "description": "Use ThreatHawk's free Password Strength Checker to analyze password security, estimate offline crack time, identify weak password patterns and generate stronger credentials locally in your browser.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD",
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Dileep Kumar",
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does ThreatHawk send my entered password to a server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Password Intelligence is completely local and client-side. The password you type or generate never leaves your device or browser memory.",
+        },
+      },
+      {
+        "@type": "Question",
+        "name": "How is crack time calculated?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Crack time is estimated using information entropy (Shannon entropy) and hash cracking speeds for fast hash formats (MD5/NTLM) and slow hash formats (Bcrypt/Argon2) across high-performance GPU arrays.",
+        },
+      },
+      {
+        "@type": "Question",
+        "name": "Is Password Intelligence free to use?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Password Intelligence is completely free to use with no subscriptions, hidden charges, or usage limits.",
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalUrl="https://threathawk.net/tools/password-analyzer/"
+  schema={schema}
+>
+  <!-- Page Header -->
+  <section class="th-page-header">
+    <div class="container th-page-header-inner">
+      <div class="th-breadcrumb">
+        <a href="/">ThreatHawk</a>
+        <span>/</span>
+        <a href="/#modules">Tools</a>
+        <span>/</span>
+        <span style="color: var(--color-ink);">Password Intelligence</span>
+      </div>
+      <div class="th-header-title-row">
+        <div>
+          <span class="mono-eyebrow">Credential Security &amp; Entropy Engine</span>
+          <h1 class="heading-lg" style="margin-top: 4px;">Password Strength &amp; Crack Time Estimator</h1>
+          <p style="margin-top: 6px; max-width: 680px;">
+            Analyze entropy bits, measure resistance against GPU cracking rigs, detect dictionary and keyboard sequences, and generate cryptographically secure credentials locally.
+          </p>
+        </div>
+        <div class="th-header-actions">
+          <button type="button" class="btn-app-ghost info-button" data-popup="aboutPopup">
+            <i class="fa-regular fa-circle-question" aria-hidden="true"></i>
+            <span>Methodology</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="analyzer-section">
+    <div class="container">
+      <div class="analyzer-layout">
+        <!-- Left Column: Strength Circular Meter -->
+        <aside class="meter-panel" aria-label="Password Strength Meter">
+          <span class="panel-label">Estimated Strength</span>
+          <div class="meter-circle-wrap">
+            <svg class="meter-svg" viewBox="0 0 140 140" aria-hidden="true">
+              <circle class="meter-bg-circle" cx="70" cy="70" r="60"></circle>
+              <circle class="meter-bar-circle" id="meterBar" cx="70" cy="70" r="60"></circle>
+            </svg>
+            <div class="meter-inner-text">
+              <div id="strengthPercent">0%</div>
+              <div id="strengthText">Very Weak</div>
+            </div>
+          </div>
+
+          <!-- Requirements Checklist -->
+          <div class="requirements-card" aria-label="Complexity Requirements">
+            <span class="panel-label" style="font-size: 11px;">Standard Requirements</span>
+            <div id="reqLength" class="requirement-item invalid">
+              <span class="requirement-icon"><i class="fa-solid fa-xmark" aria-hidden="true"></i></span>
+              <span>At least 8 characters</span>
+            </div>
+            <div id="reqUpper" class="requirement-item invalid">
+              <span class="requirement-icon"><i class="fa-solid fa-xmark" aria-hidden="true"></i></span>
+              <span>One uppercase letter</span>
+            </div>
+            <div id="reqLower" class="requirement-item invalid">
+              <span class="requirement-icon"><i class="fa-solid fa-xmark" aria-hidden="true"></i></span>
+              <span>One lowercase letter</span>
+            </div>
+            <div id="reqNumber" class="requirement-item invalid">
+              <span class="requirement-icon"><i class="fa-solid fa-xmark" aria-hidden="true"></i></span>
+              <span>One number</span>
+            </div>
+            <div id="reqSpecial" class="requirement-item invalid">
+              <span class="requirement-icon"><i class="fa-solid fa-xmark" aria-hidden="true"></i></span>
+              <span>One special character</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Column: Interactive Field & Findings -->
+        <div class="workspace-column">
+          <!-- Password Input Card -->
+          <div class="password-input-card">
+            <div class="input-label-row">
+              <label for="passwordInput" style="font-weight: 600; font-size: 14px;">Test or Generate Password</label>
+              <span style="font-size: 12px; color: var(--color-mute);"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Local-only memory</span>
+            </div>
+
+            <div class="password-field-wrap">
+              <input
+                type="password"
+                id="passwordInput"
+                class="password-input"
+                placeholder="Enter a password to inspect…"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="strengthPercent"
+              />
+              <div class="input-controls">
+                <button type="button" id="togglePassword" class="input-control-btn" aria-label="Toggle password visibility">
+                  <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                </button>
+                <button type="button" id="copyPassword" class="input-control-btn" aria-label="Copy password">
+                  <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                </button>
+                <button type="button" id="generatePassword" class="input-control-btn" aria-label="Generate random secure password">
+                  <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Generator Length Toolbar -->
+            <div class="generator-toolbar">
+              <div class="length-control-group">
+                <span>Generator Length:</span>
+                <button type="button" class="length-pill-btn" data-len="12">12</button>
+                <button type="button" class="length-pill-btn" data-len="16">16</button>
+                <button type="button" class="length-pill-btn active" data-len="18">18</button>
+                <button type="button" class="length-pill-btn" data-len="24">24</button>
+                <button type="button" class="length-pill-btn" data-len="32">32</button>
+              </div>
+              <button type="button" id="quickGenBtn" class="btn-app" onclick="document.getElementById('generatePassword').click();">
+                <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+                <span>Generate Secure Password</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Metrics Grid (Entropy & Crack Time) -->
+          <div id="resultContent" aria-live="polite"></div>
+
+          <!-- Suggestions Card -->
+          <div class="suggestions-card">
+            <h3><i class="fa-solid fa-lightbulb" aria-hidden="true" style="color: var(--color-warning);"></i> Security Analysis &amp; Recommendations</h3>
+            <div id="suggestionsContent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Knowledge Data -->
+  <script is:inline>
+    window.knowledgeData = {
+      aboutPopup: {
+        title: "Entropy & Crack Time Methodology",
+        content: `
+          <p>Password Intelligence calculates mathematical information entropy via Shannon's formula: <code>E = L × log₂(R)</code>, where <code>L</code> is the character length and <code>R</code> is the character pool size.</p>
+          <p>Offline cracking estimations account for high-performance GPU arrays (such as 8× NVIDIA RTX 4090 clusters) capable of testing 100 billion fast hashes per second (MD5/NTLM) compared to slow key-derivation algorithms like Bcrypt and Argon2.</p>
+          <p>All calculations are evaluated locally in your browser session. No credential strings are stored or sent to remote servers.</p>
+        `,
+      },
+    };
+  </script>
+
+  <script src="../../../scripts/tools/password-analyzer.js"></script>
+</BaseLayout>

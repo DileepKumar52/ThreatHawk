@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="404 — Page Not Found | ThreatHawk"
+  description="The requested page could not be found on ThreatHawk."
+  noindex={true}
+>
+  <section class="section-band" style="min-height: 60vh; display: flex; align-items: center; justify-content: center; text-align: center;">
+    <div class="container" style="max-width: 640px; margin: 0 auto;">
+      <span class="mono-eyebrow" style="color: var(--color-danger); margin-bottom: var(--spacing-sm);">404 // RESOURCE NOT FOUND</span>
+      <h1 style="font-size: clamp(32px, 5vw, 48px); font-weight: 700; letter-spacing: -0.03em; margin-bottom: var(--spacing-md); color: var(--color-ink);">
+        Target Not Located
+      </h1>
+      <p style="font-size: 16px; color: var(--color-body); line-height: 1.6; margin-bottom: var(--spacing-xl);">
+        The security tool, educational guide, or endpoint you are looking for might have been moved, renamed, or is temporarily unavailable.
+      </p>
+
+      <div style="display: flex; gap: var(--spacing-sm); justify-content: center; flex-wrap: wrap;">
+        <a href="/" class="btn-primary">
+          <i class="fa-solid fa-house" aria-hidden="true"></i>
+          <span>Return Home</span>
+        </a>
+        <a href="/guides/" class="btn-secondary">
+          <i class="fa-solid fa-book" aria-hidden="true"></i>
+          <span>Knowledge Hub</span>
+        </a>
+        <a href="/#modules" class="btn-secondary">
+          <i class="fa-solid fa-cubes" aria-hidden="true"></i>
+          <span>All Modules</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

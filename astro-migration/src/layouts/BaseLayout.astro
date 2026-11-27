@@ -1,0 +1,67 @@
+---
+import "../styles/global.css";
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import KnowledgeModal from "../components/KnowledgeModal.astro";
+import Toast from "../components/Toast.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalUrl?: string;
+  image?: string;
+  type?: string;
+  schema?: Record<string, any> | Array<Record<string, any>>;
+  noindex?: boolean;
+}
+
+const props = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- Prevent theme flash -->
+    <script is:inline>
+      (function () {
+        try {
+          const saved = localStorage.getItem("threathawk-theme");
+          const theme = (saved === "light" || saved === "dark")
+            ? saved
+            : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          document.documentElement.setAttribute("data-theme", theme);
+          document.documentElement.style.colorScheme = theme;
+          if (document.body) {
+            document.body.classList.toggle("dark-mode", theme === "dark");
+            document.body.classList.toggle("light-mode", theme !== "dark");
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <BaseHead {...props} />
+  </head>
+  <body>
+    <!-- Accessibility Skip Link -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Top Navigation -->
+    <Header />
+
+    <!-- Main Content -->
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <!-- Global Footer -->
+    <Footer />
+
+    <!-- Modals & Alerts -->
+    <KnowledgeModal />
+    <Toast />
+
+    <!-- Core Platform Scripts -->
+    <script src="../scripts/core.js"></script>
+  </body>
+</html>
