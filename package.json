@@ -1,12 +1,24 @@
 {
   "name": "threathawk",
-  "version": "1.1.0",
-  "description": "Free, open-source, browser-based cybersecurity platform providing high-precision tools for password auditing, URL inspection, hash identification, security log analysis, and data encoding.",
+  "version": "2.0.0",
+  "description": "Free, open-source, client-side cybersecurity platform with Cloudflare Workers serverless API integration. High-precision tools for password auditing, URL inspection, hash identification, security log analysis, and data encoding.",
   "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
-    "dev": "node dev-server.js",
-    "start": "node dev-server.js",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
     "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.4.9",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "tailwindcss": "^4.3.5",
+    "wrangler": "^4.169.0"
   },
   "repository": {
     "type": "git",
@@ -22,7 +34,9 @@
     "ioc-extraction",
     "base64",
     "jwt",
-    "privacy-first"
+    "privacy-first",
+    "astro",
+    "cloudflare-workers"
   ],
   "author": "Dileep Kumar",
   "license": "MIT"

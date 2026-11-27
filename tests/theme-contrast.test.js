@@ -38,7 +38,7 @@ function getContrast(hex1, hex2) {
 }
 
 test('Light theme hairline contrast is improved and distinctly visible', () => {
-    const cssPath = path.join(rootDir, 'css', 'design-system.css');
+    const cssPath = path.join(rootDir, 'src', 'styles', 'design-system.css');
     const cssContent = fs.readFileSync(cssPath, 'utf8');
 
     // Extract light theme hairline from :root
@@ -70,7 +70,7 @@ test('Light theme hairline contrast is improved and distinctly visible', () => {
 });
 
 test('Dark theme tokens remain completely unchanged', () => {
-    const cssPath = path.join(rootDir, 'css', 'design-system.css');
+    const cssPath = path.join(rootDir, 'src', 'styles', 'design-system.css');
     const cssContent = fs.readFileSync(cssPath, 'utf8');
 
     // Find dark theme block
@@ -83,4 +83,3 @@ test('Dark theme tokens remain completely unchanged', () => {
     assert.match(darkBlock, /--color-canvas:\s*#000000;/, 'Dark canvas must be #000000');
     assert.match(darkBlock, /--color-canvas-elevated:\s*#0a0a0a;/, 'Dark canvas-elevated must be #0a0a0a');
 });
-

@@ -17,7 +17,7 @@ function jsonResponse(data: any, status = 200) {
   });
 }
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals }) => {
   let body: any;
   try {
     body = await request.json();
@@ -36,9 +36,13 @@ export const POST: APIRoute = async ({ request }) => {
     return jsonResponse({ error: "The submitted URL is invalid." }, 400);
   }
 
-  const apiKey = process.env.SAFE_BROWSING_API_KEY;
+  // Support both Cloudflare Workers runtime env and Node.js process.env
+  const apiKey =
+    (locals as any)?.runtime?.env?.SAFE_BROWSING_API_KEY ||
+    process.env.SAFE_BROWSING_API_KEY;
+
   if (!apiKey) {
-    console.error("SAFE_BROWSING_API_KEY is missing.");
+    console.error("SAFE_BROWSING_API_KEY is missing from Cloudflare environment.");
     return jsonResponse({ error: "Safe Browsing is not configured." }, 500);
   }
 
@@ -110,5 +114,12 @@ export const ALL: APIRoute = async ({ request }) => {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
-  return jsonResponse({ error: "Method not allowed. Use POST." }, 405);
+  return new Response(JSON.stringify({ error: "Method not allowed. Use POST." }), {
+    status: 405,
+    headers: {
+      "Content-Type": "application/json",
+      "Allow": "POST, OPTIONS",
+      ...CORS_HEADERS,
+    },
+  });
 };

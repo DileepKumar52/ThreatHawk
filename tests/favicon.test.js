@@ -7,11 +7,14 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
+const assetsDir = fs.existsSync(path.join(rootDir, 'dist', 'client', 'favicon.svg'))
+    ? path.join(rootDir, 'dist', 'client')
+    : path.join(rootDir, 'public');
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 test('favicon.svg is a valid scalable SVG vector with modern ThreatHawk branding', () => {
-    const svgPath = path.join(rootDir, 'favicon.svg');
+    const svgPath = path.join(assetsDir, 'favicon.svg');
     assert.ok(fs.existsSync(svgPath), 'favicon.svg exists');
     const content = fs.readFileSync(svgPath, 'utf8');
 
@@ -22,7 +25,7 @@ test('favicon.svg is a valid scalable SVG vector with modern ThreatHawk branding
 });
 
 test('favicon.ico is a valid multi-resolution icon file', () => {
-    const icoPath = path.join(rootDir, 'favicon.ico');
+    const icoPath = path.join(assetsDir, 'favicon.ico');
     assert.ok(fs.existsSync(icoPath), 'favicon.ico exists');
     const buf = fs.readFileSync(icoPath);
 
@@ -47,7 +50,7 @@ test('Raster PNG icons are valid PNGs with correct dimensions', () => {
     ];
 
     for (const item of expected) {
-        const filePath = path.join(rootDir, item.file);
+        const filePath = path.join(assetsDir, item.file);
         assert.ok(fs.existsSync(filePath), `${item.file} exists`);
         const buf = fs.readFileSync(filePath);
 
@@ -60,7 +63,7 @@ test('Raster PNG icons are valid PNGs with correct dimensions', () => {
 });
 
 test('site.webmanifest is valid JSON and links all PWA manifest icons', () => {
-    const manifestPath = path.join(rootDir, 'site.webmanifest');
+    const manifestPath = path.join(assetsDir, 'site.webmanifest');
     assert.ok(fs.existsSync(manifestPath), 'site.webmanifest exists');
     const content = fs.readFileSync(manifestPath, 'utf8');
     const manifest = JSON.parse(content);
@@ -71,7 +74,6 @@ test('site.webmanifest is valid JSON and links all PWA manifest icons', () => {
 
     for (const icon of manifest.icons) {
         const rel = icon.src.replace(/^\//, '');
-        assert.ok(fs.existsSync(path.join(rootDir, rel)), `Icon ${icon.src} exists on disk`);
+        assert.ok(fs.existsSync(path.join(assetsDir, rel)), `Icon ${icon.src} exists on disk`);
     }
 });
-

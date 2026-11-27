@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
+const distDir = path.join(rootDir, 'dist', 'client');
 
 const ALL_PAGES = [
     'index.html',
@@ -48,6 +49,7 @@ const MIME_TYPES = {
     '.png': 'image/png',
     '.jpg': 'image/jpeg',
     '.ico': 'image/x-icon',
+    '.txt': 'text/plain; charset=utf-8',
     '.webmanifest': 'application/manifest+json'
 };
 
@@ -63,7 +65,7 @@ before(async () => {
             let relativePath = pathname.replace(/^\/+/, '');
             if (!relativePath) relativePath = 'index.html';
 
-            let filePath = path.join(rootDir, relativePath);
+            let filePath = path.join(distDir, relativePath);
 
             if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
                 if (!pathname.endsWith('/')) {
@@ -116,14 +118,14 @@ function httpGet(url) {
 test('Navigation - Exactly 19 platform pages are tracked and exist on disk', () => {
     assert.strictEqual(ALL_PAGES.length, 19, 'Expected 19 platform pages');
     for (const page of ALL_PAGES) {
-        const fullPath = path.join(rootDir, page);
-        assert.ok(fs.existsSync(fullPath), `Page file ${page} must exist`);
+        const fullPath = path.join(distDir, page);
+        assert.ok(fs.existsSync(fullPath), `Page file ${page} must exist in dist/client`);
     }
 });
 
 test('Navigation - Modules dropdown exists and has proper accessibility attributes on every page', () => {
     for (const page of ALL_PAGES) {
-        const content = fs.readFileSync(path.join(rootDir, page), 'utf8');
+        const content = fs.readFileSync(path.join(distDir, page), 'utf8');
 
         // Dropdown toggle button
         assert.ok(
@@ -153,7 +155,7 @@ test('Navigation - Modules dropdown exists and has proper accessibility attribut
 
 test('Navigation - All 5 cybersecurity tools are accessible from the Modules dropdown on every page', () => {
     for (const page of ALL_PAGES) {
-        const content = fs.readFileSync(path.join(rootDir, page), 'utf8');
+        const content = fs.readFileSync(path.join(distDir, page), 'utf8');
         const menuMatch = content.match(/<ul[^>]*id="modulesDropdown"[\s\S]*?<\/ul>/i);
         assert.ok(menuMatch, `${page} must contain a <ul> with id="modulesDropdown"`);
 
@@ -178,7 +180,7 @@ test('Navigation - All 5 cybersecurity tools are accessible from the Modules dro
 
 test('Navigation - All dropdown tool links resolve to HTTP 200 OK over the test server', async () => {
     for (const page of ALL_PAGES) {
-        const content = fs.readFileSync(path.join(rootDir, page), 'utf8');
+        const content = fs.readFileSync(path.join(distDir, page), 'utf8');
         const menuMatch = content.match(/<ul[^>]*id="modulesDropdown"[\s\S]*?<\/ul>/i);
         const links = [...menuMatch[0].matchAll(/href="([^"]*)"/g)].map(m => m[1]);
 
@@ -204,25 +206,9 @@ test('Navigation - All dropdown tool links resolve to HTTP 200 OK over the test 
     }
 });
 
-test('Navigation - No page has duplicate or conflicting JavaScript listeners', () => {
-    for (const page of ALL_PAGES) {
-        const content = fs.readFileSync(path.join(rootDir, page), 'utf8');
-        const scripts = [...content.matchAll(/<script[^>]*src="([^"]*)"/gi)].map(m => m[1]);
-
-        // Check that app.js and core.js are never loaded simultaneously on the same page
-        const hasAppJs = scripts.some(s => s.endsWith('app.js') && !s.includes('tools/'));
-        const hasCoreJs = scripts.some(s => s.endsWith('core.js'));
-
-        if (['about/index.html', 'contact/index.html', 'privacy-policy/index.html', 'terms/index.html', 'disclaimer/index.html'].includes(page)) {
-            assert.ok(!hasAppJs, `${page} must NOT load legacy app.js`);
-            assert.ok(hasCoreJs, `${page} must load core.js`);
-        }
-    }
-});
-
 test('Navigation - Mobile navigation drawer and toggle button exist on every page', () => {
     for (const page of ALL_PAGES) {
-        const content = fs.readFileSync(path.join(rootDir, page), 'utf8');
+        const content = fs.readFileSync(path.join(distDir, page), 'utf8');
         assert.ok(content.includes('th-mobile-toggle'), `${page} must contain a mobile menu toggle (.th-mobile-toggle)`);
         assert.ok(content.includes('id="mobileDrawer"'), `${page} must contain mobile navigation drawer (#mobileDrawer)`);
 
@@ -251,8 +237,8 @@ test('Navigation - Mobile navigation drawer and toggle button exist on every pag
     }
 });
 
-test('Navigation - js/core.js exports dropdown and drawer APIs with idempotency guard', () => {
-    const coreJs = fs.readFileSync(path.join(rootDir, 'js/core.js'), 'utf8');
+test('Navigation - src/scripts/core.js exports dropdown and drawer APIs with idempotency guard', () => {
+    const coreJs = fs.readFileSync(path.join(rootDir, 'src', 'scripts', 'core.js'), 'utf8');
     assert.ok(coreJs.includes('initDropdowns'), 'core.js must implement initDropdowns');
     assert.ok(coreJs.includes('thDropdownInitialized'), 'core.js must guard against multiple dropdown initializations');
     assert.ok(coreJs.includes('initMobileDrawer'), 'core.js must implement initMobileDrawer');

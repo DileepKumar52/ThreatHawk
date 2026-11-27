@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
+const distDir = path.join(rootDir, 'dist', 'client');
 
 const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -34,7 +35,7 @@ before(async () => {
             let relativePath = pathname.replace(/^\/+/, '');
             if (!relativePath) relativePath = 'index.html';
 
-            let filePath = path.join(rootDir, relativePath);
+            let filePath = path.join(distDir, relativePath);
 
             if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
                 if (!pathname.endsWith('/')) {
@@ -154,4 +155,3 @@ test('All CSS, JS and Favicon assets linked by pages resolve with 200 OK', async
         }
     }
 });
-

@@ -203,36 +203,26 @@ This architecture helps users inspect data while minimizing unnecessary transmis
 
 # 🛠️ Technology Stack
 
-## Frontend
+## Core Architecture
 
-- HTML5
-- CSS3
-- JavaScript
+- **Application Framework:** [Astro](https://astro.build/) (Static Site Generation + Serverless Edge Endpoints)
+- **Styling & Design System:** [Tailwind CSS v4](https://tailwindcss.com/) & Custom Dark/Light Cyberpunk Theme
+- **Deployment Platform:** [Cloudflare Workers](https://workers.cloudflare.com/) (Edge Static Assets + V8 Isolates)
+- **Local Tooling:** Wrangler CLI & Node.js test runner
 
 ## APIs & Integrations
 
-- Google Safe Browsing
-- Google Analytics
-- Microsoft Clarity
+- **Google Safe Browsing API v4:** Serverless reputation checking via edge worker (`/api/safe-browsing`)
+- **Analytics & Observability:** Google Analytics 4 (`G-9595S5GKM8`), Microsoft Clarity (`xsgijywudn`)
+- **Monetization & Partnerships:** Google AdSense (`ca-pub-2329858525106937`), Impact Verification
 
 ## Security Concepts
 
-- Password entropy
-- Crack-time estimation
-- URL heuristics
-- Phishing detection
-- Brand impersonation detection
-- Cryptographic hash identification
-- Security log analysis
-- IOC extraction
-- Encoding and decoding
-
-## Development & Deployment
-
-- Git
-- GitHub
-- GitHub Actions
-- Vercel
+- Password entropy calculation & crack-time estimation
+- URL heuristics, homograph detection, and brand impersonation analysis
+- Multi-algorithm cryptographic hash identification (MD5, SHA-1, SHA-256, SHA-512, bcrypt, Argon2)
+- High-volume security log parsing, IOC extraction & brute-force detection
+- Multi-format encoding/decoding (Base64, Base64URL, Hex, URL, HTML, ROT13, JWT)
 
 ---
 
@@ -240,62 +230,88 @@ This architecture helps users inspect data while minimizing unnecessary transmis
 
 ```text
 ThreatHawk/
+├── public/                 # Static assets copied directly to build output
+│   ├── assets/             # Logos, open-graph cards, favicons
+│   ├── tools/              # Sample test datasets (hashes, sample logs)
+│   ├── ads.txt             # AdSense publisher verification
+│   ├── robots.txt          # Crawler directives
+│   ├── sitemap.xml         # XML search engine sitemap
+│   └── site.webmanifest    # PWA web application manifest
 │
-├── assets/
-├── images/
+├── src/
+│   ├── components/         # Reusable Astro UI components (Header, Footer, SEO, Toast)
+│   ├── layouts/            # BaseLayout with theme toggle, scripts, analytics
+│   ├── pages/              # Astro routing (19 static routes + Cloudflare Workers API)
+│   │   ├── api/            # Serverless edge endpoints (/api/safe-browsing.ts)
+│   │   ├── guides/         # Educational cybersecurity guides
+│   │   ├── tools/          # Interactive cybersecurity modules
+│   │   ├── about.astro     # Informational & compliance pages
+│   │   └── index.astro     # Platform landing page
+│   ├── scripts/            # Client-side cybersecurity analyzers & utilities
+│   │   ├── core.js         # Navigation, theme management, modal controller
+│   │   └── tools/          # Isolated client-side tool implementations
+│   └── styles/             # Global CSS & theme tokens (Tailwind v4)
 │
-├── tools/
-│   ├── password-analyzer/
-│   ├── url-analyzer/
-│   ├── hash-analyzer/
-│   ├── log-analyzer/
-│   └── encoder-decoder/
-│
-├── guides/
-│   ├── how-to-check-if-a-url-is-safe/
-│   ├── what-makes-a-password-strong/
-│   ├── md5-vs-sha1-vs-sha256-vs-sha512/
-│   ├── how-to-read-security-logs/
-│   ├── what-is-base64-encoding/
-│   ├── what-are-indicators-of-compromise/
-│   └── what-is-phishing/
-│
-├── about/
-├── contact/
-├── privacy-policy/
-├── terms/
-├── disclaimer/
-│
-├── sitemap.xml
-├── robots.txt
-├── index.html
-└── README.md
+├── tests/                  # Automated test suites (41 comprehensive tests)
+├── astro.config.mjs        # Astro configuration with @astrojs/cloudflare
+├── wrangler.jsonc          # Cloudflare Workers configuration
+└── package.json            # Dependencies and npm scripts
 ```
 
 ---
 
 # 🚀 Getting Started
 
+### Prerequisites
+
+- **Node.js**: `v22.23.4` or later
+- **npm**: `v10.x` or later
+
+### Installation
+
 Clone the repository:
 
 ```bash
 git clone https://github.com/DileepKumar52/ThreatHawk.git
 cd ThreatHawk
+npm install
 ```
 
-### Run Locally
+### Local Development
 
-Start the local development server (includes static file serving + `/api/safe-browsing` serverless execution with zero external dependencies):
+Start the Astro development server:
 
 ```bash
 npm run dev
 ```
 
-Visit `http://localhost:3000` in your browser.
+Visit `http://localhost:4321` in your browser.
+
+### Production Build
+
+Compile static assets and the Cloudflare Workers server entrypoint:
+
+```bash
+npm run build
+```
+
+The output is generated into:
+- `dist/client/`: Prerendered static pages and client assets
+- `dist/server/`: Cloudflare Workers runtime bundle
+
+### Cloudflare Workers Local Preview
+
+Preview the production build locally under the actual Cloudflare Workers runtime (`workerd`):
+
+```bash
+npm run preview
+```
+
+Visit `http://localhost:8787` in your browser.
 
 ### Run Automated Tests
 
-Execute the built-in test suite:
+Execute the 41-test automated suite (validating tool algorithms, DOM accessibility, SEO, and API security):
 
 ```bash
 npm test
@@ -303,16 +319,46 @@ npm test
 
 ### Environment Configuration (Optional)
 
-To enable live Google Safe Browsing reputation lookups locally, copy `.env.example` to `.env.local`:
+To enable live Google Safe Browsing reputation lookups locally, copy `.env.example` to `.env`:
 
 ```bash
-cp .env.example .env.local
+cp .env.example .env
 ```
 
-Add your API key:
+Add your Google Safe Browsing API key:
+
 ```env
-SAFE_BROWSING_API_KEY=your_key_here
+SAFE_BROWSING_API_KEY=your_google_safe_browsing_api_key_here
 ```
+
+---
+
+# ☁️ Cloudflare Workers Deployment
+
+ThreatHawk is configured for seamless deployment to Cloudflare Workers using the official `@astrojs/cloudflare` adapter.
+
+### 1. Authenticate with Cloudflare
+
+```bash
+npx wrangler login
+```
+
+### 2. Configure Secret for Google Safe Browsing
+
+Securely store your API key in Cloudflare Secrets (never exposed in source code):
+
+```bash
+npx wrangler secret put SAFE_BROWSING_API_KEY
+```
+
+### 3. Deploy to Cloudflare
+
+```bash
+npm run build
+npx wrangler deploy
+```
+
+Static assets will be served directly from Cloudflare's global edge network, and serverless requests to `/api/safe-browsing` will execute on Cloudflare Workers edge isolates.
 
 ---
 
