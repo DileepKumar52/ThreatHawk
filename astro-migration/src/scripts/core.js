@@ -155,17 +155,20 @@
                 </div>
             `;
             document.body.appendChild(backdrop);
+        }
 
+        // Ensure close listeners are bound
+        if (!backdrop.dataset.thModalBound) {
+            backdrop.dataset.thModalBound = "true";
             backdrop.addEventListener("click", e => {
                 if (e.target === backdrop) closeModal();
             });
-
-            const closeBtn = backdrop.querySelector("#popupClose");
+            const closeBtn = backdrop.querySelector("#popupClose, #knowledgeModalClose");
             if (closeBtn) closeBtn.addEventListener("click", closeModal);
         }
 
-        const titleEl = backdrop.querySelector("#popupTitle");
-        const bodyEl = backdrop.querySelector("#popupContent");
+        const titleEl = backdrop.querySelector("#popupTitle, #knowledgeModalTitle");
+        const bodyEl = backdrop.querySelector("#popupContent, #knowledgeModalBody");
         if (titleEl) titleEl.innerHTML = title;
         if (bodyEl) bodyEl.innerHTML = contentHtml;
 
@@ -173,7 +176,7 @@
         backdrop.classList.add("active");
         document.body.style.overflow = "hidden";
 
-        const closeBtn = backdrop.querySelector("#popupClose");
+        const closeBtn = backdrop.querySelector("#popupClose, #knowledgeModalClose");
         if (closeBtn) closeBtn.focus();
     }
 

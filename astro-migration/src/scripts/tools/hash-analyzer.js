@@ -253,7 +253,7 @@
     // --------------------------------------------------------------------------
     // 6. INITIALIZATION & EVENTS
     // --------------------------------------------------------------------------
-    document.addEventListener("DOMContentLoaded", () => {
+    function initTool() {
         // Tab switching
         const tabIdentifier = document.getElementById("tabIdentifier");
         const tabGenerator = document.getElementById("tabGenerator");
@@ -358,5 +358,11 @@
         }
 
         renderTable([]);
-    });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initTool);
+    } else {
+        initTool();
+    }
 })();

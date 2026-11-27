@@ -351,7 +351,7 @@
     // --------------------------------------------------------------------------
     // 7. EVENT LISTENERS & INITIALIZATION
     // --------------------------------------------------------------------------
-    document.addEventListener("DOMContentLoaded", () => {
+    function initTool() {
         if (!passwordInput) return;
 
         passwordInput.addEventListener("input", analyzePassword);
@@ -411,5 +411,11 @@
 
         // Initialize state
         analyzePassword();
-    });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initTool);
+    } else {
+        initTool();
+    }
 })();

@@ -58,7 +58,7 @@
         },
 
         decodeHex(hex) {
-            const clean = hex.replace(/[\s0x\\,]/g, "");
+            const clean = hex.replace(/0x/gi, "").replace(/[\s\\,:-]/g, "");
             if (clean.length % 2 !== 0) throw new Error("Invalid hex string (uneven length)");
             const bytes = new Uint8Array(clean.length / 2);
             for (let i = 0; i < clean.length; i += 2) {
@@ -225,7 +225,7 @@
     // --------------------------------------------------------------------------
     // 4. EVENT LISTENERS
     // --------------------------------------------------------------------------
-    document.addEventListener("DOMContentLoaded", () => {
+    function initTool() {
         if (!inputText) return;
 
         inputText.addEventListener("input", performTransformation);
@@ -316,6 +316,32 @@
             });
         }
 
+        // Keyboard shortcuts
+        document.addEventListener("keydown", e => {
+            if (!inputText) return;
+            // Ctrl/Cmd + Shift + S => Swap
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "S" || e.key === "s")) {
+                e.preventDefault();
+                if (swapBtn) swapBtn.click();
+            }
+            // Ctrl/Cmd + Shift + C => Copy output
+            else if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "C" || e.key === "c")) {
+                e.preventDefault();
+                if (copyOutputBtn) copyOutputBtn.click();
+            }
+            // Ctrl/Cmd + Shift + X => Clear
+            else if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "X" || e.key === "x")) {
+                e.preventDefault();
+                if (clearBtn) clearBtn.click();
+            }
+        });
+
         performTransformation();
-    });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initTool);
+    } else {
+        initTool();
+    }
 })();

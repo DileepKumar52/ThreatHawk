@@ -312,7 +312,7 @@
     // --------------------------------------------------------------------------
     // 4. INITIALIZATION
     // --------------------------------------------------------------------------
-    document.addEventListener("DOMContentLoaded", () => {
+    function initTool() {
         if (!logFile) return;
 
         // Upload button trigger
@@ -398,5 +398,11 @@
 
         // Initialize empty state
         analyzeLogLines([]);
-    });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initTool);
+    } else {
+        initTool();
+    }
 })();

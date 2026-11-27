@@ -355,7 +355,7 @@
         }
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    function initTool() {
         if (!urlInput) return;
         analyzeBtn.addEventListener("click", analyzeURL);
         clearBtn.addEventListener("click", () => {
@@ -373,5 +373,11 @@
         });
 
         resetUI();
-    });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initTool);
+    } else {
+        initTool();
+    }
 })();
