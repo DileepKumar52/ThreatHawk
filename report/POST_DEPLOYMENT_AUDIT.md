@@ -6,9 +6,8 @@
 - **Target Production Domain:** `https://threathawk.net` (Not yet connected)
 - **Repository:** `DileepKumar52/ThreatHawk`
 - **Active Branch:** `migration/astro`
-- **Initial Deployment Commit:** `8c66c7a`
-- **Audit & Fix Commit:** `f674f1f` (*fix(api): safely resolve Cloudflare runtime environment and add security headers*)
-- **Overall Verdict:** **GO** (Ready for custom domain connection once `SAFE_BROWSING_API_KEY` secret is populated in Cloudflare settings)
+- **Latest Tested Deployment Commit:** `44b217c` (*fix(secrets): enforce Cloudflare Worker secret binding and remove process.env fallback*)
+- **Overall Verdict:** **GO** (All 19 routes, 5 tools, security headers, and live Google Safe Browsing API integration verified with 100% PASS rate)
 
 ---
 
@@ -135,8 +134,11 @@ The API endpoint `/api/safe-browsing` runs on the Cloudflare Workers edge runtim
 | **Invalid URL Structure** | `POST` | `{"url":"not-a-valid-url"}` | `400 Bad Request` | `{"error":"The submitted URL is invalid."}` | **PASS** |
 | **Unsupported Protocol** | `POST` | `{"url":"javascript:alert(1)"}` | `400 Bad Request` | `{"error":"Only http, https, and ftp protocols are supported."}` | **PASS** |
 | **Oversized URL** | `POST` | `{"url":"https://example.com/" + 2050 'a's}` | `400 Bad Request` | `{"error":"URL exceeds maximum permitted length (2048 characters)."}` | **PASS** |
-| **Missing API Secret** | `POST` | `{"url":"https://example.com"}` | `500 Internal Server Error` | `{"error":"Safe Browsing is not configured."}` | **PASS** |
-| **Live Google API Threat Lookup** | `POST` | `{"url":"http://malware.testing.google.test/testing/malware/"}` | N/A | **BLOCKED** *(Awaiting `SAFE_BROWSING_API_KEY` configuration in Cloudflare Secrets)* | **BLOCKED** |
+| **Missing API Secret (Fallback Guard)** | `POST` | `{"url":"https://example.com"}` (without secret) | `500 Internal Server Error` | `{"error":"Safe Browsing is not configured."}` | **PASS** |
+| **Live Google API — Safe URL** | `POST` | `{"url":"https://example.com"}` | `200 OK` | `{"checked":true,"safe":true,"matchCount":0,"threats":[]}` | **PASS** |
+| **Live Google API — Malware Test URL** | `POST` | `{"url":"http://malware.testing.google.test/testing/malware/"}` | `200 OK` | `{"checked":true,"safe":false,"matchCount":1,"threats":[{"threatType":"MALWARE",...}]}` | **PASS** |
+| **Live Google API — Phishing / Social Engineering** | `POST` | `{"url":"http://testsafebrowsing.appspot.com/s/phishing.html"}` | `200 OK` | `{"checked":true,"safe":false,"matchCount":1,"threats":[{"threatType":"SOCIAL_ENGINEERING",...}]}` | **PASS** |
+| **Live Google API — Unwanted Software** | `POST` | `{"url":"http://testsafebrowsing.appspot.com/s/unwanted.html"}` | `200 OK` | `{"checked":true,"safe":false,"matchCount":1,"threats":[{"threatType":"UNWANTED_SOFTWARE",...}]}` | **PASS** |
 
 ---
 
@@ -258,12 +260,14 @@ The automated regression suite was updated to 43 comprehensive tests in `tests/`
 
 ### Recommendation: **GO** (Ready for Production)
 
-The live Cloudflare Workers deployment is stable, performant, structurally sound, and ready to replace the legacy hosting environment once the secret is added.
+The live Cloudflare Workers deployment is stable, performant, structurally sound, and all features—including the live Google Safe Browsing API integration—have been verified with 100% PASS rate. The deployment is ready to replace the legacy hosting environment.
 
-### Next Action Items:
-1. **Configure Safe Browsing Secret:**
-   - In Cloudflare Dashboard $\rightarrow$ **Workers & Pages** $\rightarrow$ `threathawk` $\rightarrow$ **Settings** $\rightarrow$ **Variables and Secrets**.
-   - Add `SAFE_BROWSING_API_KEY` as an **Encrypted Secret** with your Google Cloud Safe Browsing API key.
-2. **Connect Custom Domain:**
-   - In Cloudflare Dashboard $\rightarrow$ **Workers & Pages** $\rightarrow$ `threathawk` $\rightarrow$ **Settings** $\rightarrow$ **Domains & Routes**.
-   - Attach Custom Domain `threathawk.net`.
+### Completed Verifications:
+1. **Encrypted Runtime Secret:** Configured in Cloudflare Secrets and verified via live Google Safe Browsing API threat lookups.
+2. **Zero Information Leakage:** Confirmed the secret is never rendered in HTML, asset bundles, or API responses.
+3. **19 Static Routes & 5 Tools:** All functional and verified.
+
+### Next Action Item:
+- **Connect Custom Domain:**
+  - In Cloudflare Dashboard $\rightarrow$ **Workers & Pages** $\rightarrow$ `threathawk` $\rightarrow$ **Settings** $\rightarrow$ **Domains & Routes**.
+  - Attach Custom Domain `threathawk.net`.
