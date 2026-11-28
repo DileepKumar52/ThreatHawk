@@ -17,36 +17,59 @@ function jsonResponse(data: any, status = 200) {
   });
 }
 
-export const POST: APIRoute = async ({ request, locals }) => {
-  let body: any;
+export const POST: APIRoute = async ({ request }) => {
   try {
-    body = await request.json();
-  } catch {
-    return jsonResponse({ error: "Invalid JSON body" }, 400);
-  }
+    let body: any;
+    try {
+      body = await request.json();
+    } catch {
+      return jsonResponse({ error: "Invalid JSON body" }, 400);
+    }
 
-  const submittedURL = body?.url?.trim();
-  if (!submittedURL) {
-    return jsonResponse({ error: "A URL is required." }, 400);
-  }
+    const submittedURL = body?.url?.trim();
+    if (!submittedURL) {
+      return jsonResponse({ error: "A URL is required." }, 400);
+    }
 
-  try {
-    new URL(submittedURL);
-  } catch {
-    return jsonResponse({ error: "The submitted URL is invalid." }, 400);
-  }
+    if (submittedURL.length > 2048) {
+      return jsonResponse({ error: "URL exceeds maximum permitted length (2048 characters)." }, 400);
+    }
 
-  // Support both Cloudflare Workers runtime env and Node.js process.env
-  const apiKey =
-    (locals as any)?.runtime?.env?.SAFE_BROWSING_API_KEY ||
-    process.env.SAFE_BROWSING_API_KEY;
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(submittedURL);
+    } catch {
+      return jsonResponse({ error: "The submitted URL is invalid." }, 400);
+    }
 
-  if (!apiKey) {
-    console.error("SAFE_BROWSING_API_KEY is missing from Cloudflare environment.");
-    return jsonResponse({ error: "Safe Browsing is not configured." }, 500);
-  }
+    if (!["http:", "https:", "ftp:"].includes(parsedUrl.protocol)) {
+      return jsonResponse({ error: "Only http, https, and ftp protocols are supported." }, 400);
+    }
 
-  try {
+    // Safely retrieve API key across Cloudflare Workers runtime and Node.js environments
+    let apiKey: string | undefined;
+
+    // 1. Cloudflare Workers runtime (Astro 5+ / @astrojs/cloudflare v14+)
+    try {
+      // @ts-ignore
+      const { env } = await import("cloudflare:workers");
+      if (env && typeof env === "object" && "SAFE_BROWSING_API_KEY" in env) {
+        apiKey = (env as any).SAFE_BROWSING_API_KEY;
+      }
+    } catch {
+      // Not running in Cloudflare Workers runtime or module unavailable
+    }
+
+    // 2. Node.js environment fallback (for local development, build, or tests)
+    if (!apiKey && typeof process !== "undefined" && process?.env) {
+      apiKey = process.env.SAFE_BROWSING_API_KEY;
+    }
+
+    if (!apiKey) {
+      console.warn("SAFE_BROWSING_API_KEY is not configured in Cloudflare environment secrets.");
+      return jsonResponse({ error: "Safe Browsing is not configured." }, 500);
+    }
+
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 8000);
 
@@ -76,7 +99,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     clearTimeout(timeoutId);
 
     if (!googleResponse.ok) {
-      console.error("Google API responded with error:", googleResponse.status);
+      console.error("Google API responded with status:", googleResponse.status);
       return jsonResponse({ error: "Google Safe Browsing service unavailable." }, 502);
     }
 
@@ -95,7 +118,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       })),
     });
   } catch (error: any) {
-    console.error("Safe Browsing function error:", error);
+    console.error("Safe Browsing handler error:", error);
     if (error?.name === "AbortError") {
       return jsonResponse({ error: "The Safe Browsing request timed out." }, 504);
     }
