@@ -64,21 +64,14 @@ test('Cloudflare API - POST with oversized URL returns 400 Bad Request', async (
 });
 
 test('Cloudflare API - POST with missing API key returns 500 configuration error', async () => {
-    const originalKey = process.env.SAFE_BROWSING_API_KEY;
-    delete process.env.SAFE_BROWSING_API_KEY;
+    const req = new Request('http://localhost/api/safe-browsing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: 'https://example.com' })
+    });
 
-    try {
-        const req = new Request('http://localhost/api/safe-browsing', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url: 'https://example.com' })
-        });
-
-        const res = await POST({ request: req, locals: { runtime: { env: {} } } });
-        assert.equal(res.status, 500);
-        const body = await res.json();
-        assert.equal(body.error, 'Safe Browsing is not configured.');
-    } finally {
-        if (originalKey) process.env.SAFE_BROWSING_API_KEY = originalKey;
-    }
+    const res = await POST({ request: req, locals: {} });
+    assert.equal(res.status, 500);
+    const body = await res.json();
+    assert.equal(body.error, 'Safe Browsing is not configured.');
 });

@@ -46,27 +46,24 @@ export const POST: APIRoute = async ({ request }) => {
       return jsonResponse({ error: "Only http, https, and ftp protocols are supported." }, 400);
     }
 
-    // Safely retrieve API key across Cloudflare Workers runtime and Node.js environments
+    // Retrieve API key exclusively from Cloudflare Workers runtime secrets
     let apiKey: string | undefined;
 
-    // 1. Cloudflare Workers runtime (Astro 5+ / @astrojs/cloudflare v14+)
     try {
       // @ts-ignore
       const { env } = await import("cloudflare:workers");
-      if (env && typeof env === "object" && "SAFE_BROWSING_API_KEY" in env) {
-        apiKey = (env as any).SAFE_BROWSING_API_KEY;
+      if (env && typeof env === "object" && typeof (env as any).SAFE_BROWSING_API_KEY === "string") {
+        const candidate = (env as any).SAFE_BROWSING_API_KEY.trim();
+        if (candidate) {
+          apiKey = candidate;
+        }
       }
     } catch {
-      // Not running in Cloudflare Workers runtime or module unavailable
-    }
-
-    // 2. Node.js environment fallback (for local development, build, or tests)
-    if (!apiKey && typeof process !== "undefined" && process?.env) {
-      apiKey = process.env.SAFE_BROWSING_API_KEY;
+      // Not executing within Cloudflare Workers runtime
     }
 
     if (!apiKey) {
-      console.warn("SAFE_BROWSING_API_KEY is not configured in Cloudflare environment secrets.");
+      console.warn("SAFE_BROWSING_API_KEY is not configured in Cloudflare Workers runtime secrets.");
       return jsonResponse({ error: "Safe Browsing is not configured." }, 500);
     }
 

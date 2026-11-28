@@ -343,13 +343,26 @@ ThreatHawk is configured for seamless deployment to Cloudflare Workers using the
 npx wrangler login
 ```
 
-### 2. Configure Secret for Google Safe Browsing
+### 2. Configure Google Safe Browsing as an Encrypted Secret
 
-Securely store your API key in Cloudflare Secrets (never exposed in source code):
+> [!IMPORTANT]
+> The Google Safe Browsing API key must be configured strictly as an **encrypted Worker Secret**, **never** as a plain-text Variable or committed in `vars` / source files.
 
+You can configure the encrypted secret using either Wrangler CLI or the Cloudflare Dashboard:
+
+#### Method A: Using Wrangler CLI (Recommended)
 ```bash
 npx wrangler secret put SAFE_BROWSING_API_KEY
 ```
+When prompted, paste your Google Safe Browsing API key. Wrangler encrypts it and stores it in your Cloudflare account.
+
+#### Method B: Using Cloudflare Dashboard
+1. Go to **Workers & Pages** in your Cloudflare Dashboard and select the `threathawk` Worker.
+2. Navigate to **Settings** > **Variables and Secrets**.
+3. Under **Secrets** (do **not** use the plain-text *Variables* section), click **Add**.
+4. Set **Variable name** to `SAFE_BROWSING_API_KEY`.
+5. Paste your API key into the value field and click **Encrypt and Save**.
+6. *If `SAFE_BROWSING_API_KEY` was previously added under the plain-text **Variables** section, delete it from there.*
 
 ### 3. Deploy to Cloudflare
 
@@ -358,7 +371,7 @@ npm run build
 npx wrangler deploy
 ```
 
-Static assets will be served directly from Cloudflare's global edge network, and serverless requests to `/api/safe-browsing` will execute on Cloudflare Workers edge isolates.
+Static assets will be served directly from Cloudflare's global edge network, and serverless requests to `/api/safe-browsing` will execute on Cloudflare Workers edge isolates. Cloudflare bindings (such as `IMAGES` and `SESSION`) are automatically managed by `@astrojs/cloudflare`.
 
 ---
 
