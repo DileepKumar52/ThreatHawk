@@ -1,0 +1,238 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  activeNav?: 'overview' | 'websites' | 'tasks' | 'inventory' | 'notes' | 'settings';
+}
+
+const {
+  title,
+  description = 'Website Manager — a local-first personal command center for independent developers managing multiple websites.',
+  activeNav = 'overview',
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://threathawk.net').href;
+const pageTitle = title === 'Website Manager' ? title : `${title} | Website Manager`;
+
+const navItems: { id: NonNullable<Props['activeNav']>; href: string; label: string; icon: string }[] = [
+  {
+    id: 'overview',
+    href: '/',
+    label: 'Overview',
+    icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  },
+  {
+    id: 'websites',
+    href: '/websites/',
+    label: 'My Websites',
+    icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/>',
+  },
+  {
+    id: 'tasks',
+    href: '/tasks/',
+    label: 'Tasks',
+    icon: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  },
+  {
+    id: 'inventory',
+    href: '/inventory/',
+    label: 'Technical Inventory',
+    icon: '<rect x="2" y="3" width="20" height="6" rx="1.5"/><rect x="2" y="15" width="20" height="6" rx="1.5"/><path d="M6 6h.01M6 18h.01"/>',
+  },
+  {
+    id: 'notes',
+    href: '/notes/',
+    label: 'Notes',
+    icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="Website Manager" />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('wm-theme-cache');
+          var theme =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a
+      href="#wm-main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-md focus:bg-(--color-accent) focus:text-white"
+    >
+      Skip to content
+    </a>
+
+    <div class="wm-shell">
+      <div id="wm-sidebar-backdrop" class="wm-sidebar-backdrop" aria-hidden="true"></div>
+
+      <aside id="wm-sidebar" class="wm-sidebar" aria-label="Primary navigation">
+        <div class="flex items-center justify-between gap-2 px-4 h-14 border-b border-(--color-border)">
+          <a href="/" class="flex items-center gap-2.5 text-(--color-ink) no-underline font-semibold text-sm">
+            <span class="w-7 h-7 rounded-md bg-(--color-accent) text-white inline-flex items-center justify-center text-xs font-bold tracking-tight">
+              WM
+            </span>
+            <span>Website Manager</span>
+          </a>
+          <button
+            type="button"
+            id="wm-sidebar-close-btn"
+            class="wm-btn wm-btn-ghost wm-btn-icon wm-sidebar-close"
+            aria-label="Close navigation menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="flex-1 p-3 flex flex-col gap-1 overflow-y-auto" aria-label="Workspace sections">
+          {navItems.map((item) => (
+            <a
+              href={item.href}
+              class="wm-nav-link"
+              aria-current={activeNav === item.id ? 'page' : undefined}
+            >
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                set:html={item.icon}
+              />
+              <span>{item.label}</span>
+            </a>
+          ))}
+        </nav>
+
+        <div class="p-3 border-t border-(--color-border) flex flex-col gap-1">
+          <a
+            href="/settings/"
+            class="wm-nav-link"
+            aria-current={activeNav === 'settings' ? 'page' : undefined}
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span>Settings</span>
+          </a>
+
+          <button
+            type="button"
+            id="wm-theme-toggle"
+            class="wm-nav-link w-full border-0 bg-transparent cursor-pointer text-left"
+            aria-label="Toggle theme"
+          >
+            <span data-icon-sun hidden class="inline-flex">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            </span>
+            <span data-icon-moon class="inline-flex">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            </span>
+            <span id="wm-theme-label">Theme</span>
+          </button>
+
+          <p class="px-3 pt-1 pb-0.5 text-[11px] text-(--color-mute) m-0">
+            Local-first • Stored in IndexedDB
+          </p>
+        </div>
+      </aside>
+
+      <div class="wm-main-wrap">
+        <header class="wm-mobile-header">
+          <button
+            type="button"
+            id="wm-mobile-menu-btn"
+            class="wm-btn wm-btn-ghost wm-btn-icon"
+            aria-label="Open navigation menu"
+            aria-controls="wm-sidebar"
+            aria-expanded="false"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+          </button>
+          <a href="/" class="flex items-center gap-2 text-(--color-ink) no-underline font-semibold text-sm">
+            <span class="w-6 h-6 rounded-md bg-(--color-accent) text-white inline-flex items-center justify-center text-[11px] font-bold">
+              WM
+            </span>
+            <span>Website Manager</span>
+          </a>
+          <a href="/settings/" class="wm-btn wm-btn-ghost wm-btn-icon" aria-label="Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+            </svg>
+          </a>
+        </header>
+
+        <main id="wm-main" class="wm-content">
+          <slot />
+        </main>
+      </div>
+    </div>
+
+    <!-- Global Confirmation Dialog -->
+    <dialog id="wm-confirm-dialog" class="wm-dialog wm-dialog-sm" aria-labelledby="wm-confirm-title">
+      <div class="wm-dialog-header">
+        <h2 id="wm-confirm-title" data-confirm-title class="text-base font-semibold m-0">Confirm action</h2>
+      </div>
+      <div class="wm-dialog-body flex flex-col gap-3">
+        <p data-confirm-message class="text-sm text-(--color-body) m-0 leading-relaxed"></p>
+        <label data-confirm-checkbox-wrap hidden class="flex items-start gap-2 text-sm text-(--color-body) cursor-pointer">
+          <input type="checkbox" data-confirm-checkbox class="mt-0.5" />
+          <span data-confirm-checkbox-label></span>
+        </label>
+      </div>
+      <div class="wm-dialog-footer">
+        <button type="button" data-confirm-cancel class="wm-btn wm-btn-secondary">Cancel</button>
+        <button type="button" data-confirm-ok class="wm-btn wm-btn-danger">Confirm</button>
+      </div>
+    </dialog>
+
+    <!-- Toast Container -->
+    <div id="wm-toast-container" class="wm-toast-container" aria-live="polite"></div>
+
+    <script>
+      import { initShell } from '../lib/ui/shell';
+      initShell();
+    </script>
+  </body>
+</html>

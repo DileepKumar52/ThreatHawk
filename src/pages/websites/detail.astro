@@ -1,0 +1,155 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import WebsiteModal from '../../components/WebsiteModal.astro';
+import { PRIORITIES, WEBSITE_STATUSES } from '../../types/models';
+---
+
+<AppLayout title="Website Details" activeNav="websites" description="Detailed workspace for a single website.">
+  <div class="mb-4">
+    <a href="/websites/" class="text-sm text-(--color-mute) no-underline hover:text-(--color-ink)">← Back to My Websites</a>
+  </div>
+
+  <div id="wd-loading" class="wm-card p-8 text-center text-sm text-(--color-mute)">Loading website…</div>
+  <div id="wd-not-found" hidden class="wm-card p-8 text-center flex flex-col items-center gap-3">
+    <h1 class="text-lg font-semibold m-0">Website not found</h1>
+    <p class="text-sm text-(--color-mute) m-0">This website may have been deleted or the URL is missing an ID.</p>
+    <a href="/websites/" class="wm-btn wm-btn-primary wm-btn-sm">Go to My Websites</a>
+  </div>
+
+  <div id="wd-content" hidden class="flex flex-col gap-5">
+    <!-- Header -->
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 id="wd-name" class="text-2xl font-semibold tracking-tight m-0 break-words"></h1>
+          <span id="wd-status-badge"></span>
+        </div>
+        <p id="wd-domain" class="text-sm text-(--color-mute) m-0 mt-1"></p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="wd-quick-status" class="sr-only">Change status</label>
+        <select id="wd-quick-status" class="wm-select w-auto min-w-[130px]">
+          {WEBSITE_STATUSES.map((s) => <option value={s.value}>{s.label}</option>)}
+        </select>
+        <button type="button" id="wd-edit-btn" class="wm-btn wm-btn-secondary">Edit</button>
+        <button type="button" id="wd-archive-btn" class="wm-btn wm-btn-secondary">Archive</button>
+        <button type="button" id="wd-delete-btn" class="wm-btn wm-btn-danger">Delete</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="wm-tabs" role="tablist" aria-label="Website sections">
+      <button type="button" class="wm-tab" role="tab" aria-selected="true" data-tab-btn="overview">Overview</button>
+      <button type="button" class="wm-tab" role="tab" aria-selected="false" data-tab-btn="tasks">Tasks <span id="wd-tasks-count" class="ml-1 text-xs text-(--color-mute)"></span></button>
+      <button type="button" class="wm-tab" role="tab" aria-selected="false" data-tab-btn="technical">Technical Details</button>
+      <button type="button" class="wm-tab" role="tab" aria-selected="false" data-tab-btn="notes">Notes <span id="wd-notes-count" class="ml-1 text-xs text-(--color-mute)"></span></button>
+      <button type="button" class="wm-tab" role="tab" aria-selected="false" data-tab-btn="activity">Activity</button>
+    </div>
+
+    <!-- Overview Tab -->
+    <div role="tabpanel" data-tab-panel="overview" class="flex flex-col gap-4">
+      <div class="wm-card p-4 border-l-4 border-l-(--color-accent)">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-(--color-accent-ink) m-0">Next Action</h2>
+        </div>
+        <form id="wd-next-action-form" class="flex flex-col sm:flex-row gap-2">
+          <input id="wd-next-action-input" type="text" class="wm-input" placeholder="Define the single most important next action for this website…" />
+          <button type="submit" class="wm-btn wm-btn-primary">Update Next Action</button>
+        </form>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="wm-card p-4 lg:col-span-2 flex flex-col gap-4">
+          <div>
+            <h2 class="text-sm font-semibold m-0 mb-1.5">Description</h2>
+            <p id="wd-description" class="text-sm text-(--color-body) m-0 leading-relaxed"></p>
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-xs text-(--color-mute) mb-1.5">
+              <span>Progress</span>
+              <span id="wd-progress-label" class="tabular-nums font-medium"></span>
+            </div>
+            <div class="wm-progress-track">
+              <div id="wd-progress-fill" class="wm-progress-fill"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-(--color-border) text-xs">
+            <div><span class="text-(--color-mute) block">Category</span><span id="wd-category" class="font-medium text-(--color-ink)"></span></div>
+            <div><span class="text-(--color-mute) block">Start Date</span><span id="wd-start-date" class="font-medium text-(--color-ink)"></span></div>
+            <div><span class="text-(--color-mute) block">Launch Date</span><span id="wd-launch-date" class="font-medium text-(--color-ink)"></span></div>
+          </div>
+        </div>
+
+        <div class="wm-card p-4 flex flex-col gap-3">
+          <h2 class="text-sm font-semibold m-0">Important Links</h2>
+          <div id="wd-links" class="flex flex-col gap-2 text-sm"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="wm-card p-4">
+          <h2 class="text-sm font-semibold m-0 mb-3">Pending Tasks</h2>
+          <div id="wd-ov-pending" class="flex flex-col gap-2"></div>
+        </div>
+        <div class="wm-card p-4">
+          <h2 class="text-sm font-semibold m-0 mb-3">Recently Completed</h2>
+          <div id="wd-ov-completed" class="flex flex-col gap-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tasks Tab -->
+    <div role="tabpanel" data-tab-panel="tasks" hidden class="flex flex-col gap-4">
+      <form id="wd-quick-task-form" class="wm-card p-4 grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+        <div class="sm:col-span-2">
+          <label class="wm-label" for="wd-task-title">Add Task for This Website</label>
+          <input id="wd-task-title" type="text" class="wm-input" required placeholder="e.g. Run Lighthouse check" />
+        </div>
+        <div>
+          <label class="wm-label" for="wd-task-priority">Priority</label>
+          <select id="wd-task-priority" class="wm-select">
+            {PRIORITIES.map((p) => <option value={p.value} selected={p.value === 'medium'}>{p.label}</option>)}
+          </select>
+        </div>
+        <button type="submit" class="wm-btn wm-btn-primary">Add Task</button>
+      </form>
+      <div id="wd-tasks-list" class="wm-card p-4 flex flex-col gap-2"></div>
+    </div>
+
+    <!-- Technical Details Tab -->
+    <div role="tabpanel" data-tab-panel="technical" hidden class="wm-card p-4">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <h2 class="text-sm font-semibold m-0">Technical & Deployment Details</h2>
+        <button type="button" id="wd-tech-edit-btn" class="wm-btn wm-btn-secondary wm-btn-sm">Edit Details</button>
+      </div>
+      <dl id="wd-tech-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 m-0 text-sm"></dl>
+    </div>
+
+    <!-- Notes Tab -->
+    <div role="tabpanel" data-tab-panel="notes" hidden class="flex flex-col gap-4">
+      <form id="wd-quick-note-form" class="wm-card p-4 flex flex-col gap-2.5">
+        <h2 class="text-sm font-semibold m-0">Add Note</h2>
+        <input id="wd-note-title" type="text" class="wm-input" required placeholder="Note title" />
+        <textarea id="wd-note-content" class="wm-textarea" rows="3" placeholder="Supports # headings, - lists, **bold**, and [links](https://...)"></textarea>
+        <p class="text-[11px] text-(--color-mute) m-0">Do not store passwords, API keys, or secrets in notes.</p>
+        <div>
+          <button type="submit" class="wm-btn wm-btn-primary wm-btn-sm">Save Note</button>
+        </div>
+      </form>
+      <div id="wd-notes-list" class="flex flex-col gap-3"></div>
+    </div>
+
+    <!-- Activity Tab -->
+    <div role="tabpanel" data-tab-panel="activity" hidden class="wm-card p-4">
+      <h2 class="text-sm font-semibold m-0 mb-3">Website Activity Log</h2>
+      <div id="wd-activity-list" class="flex flex-col gap-2.5"></div>
+    </div>
+  </div>
+
+  <WebsiteModal />
+
+  <script>
+    import { initWebsiteDetailPage } from '../../lib/pages/website-detail';
+    initWebsiteDetailPage();
+  </script>
+</AppLayout>

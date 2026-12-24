@@ -1,1 +1,538 @@
 @import "tailwindcss";
+
+/*
+ * Temporary replaceable design tokens for Website Manager.
+ * Keep semantic custom properties centralized so DESIGN.md can override them cleanly later.
+ */
+:root {
+  --color-canvas: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f3f6;
+  --color-surface-hover: #eef1f5;
+  --color-border: #e2e5ea;
+  --color-border-strong: #c8ced6;
+  --color-ink: #111827;
+  --color-body: #374151;
+  --color-mute: #6b7280;
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  --color-accent-soft: #eff6ff;
+  --color-accent-ink: #1d4ed8;
+  --color-success: #15803d;
+  --color-success-soft: #f0fdf4;
+  --color-warning: #b45309;
+  --color-warning-soft: #fffbeb;
+  --color-danger: #b91c1c;
+  --color-danger-hover: #991b1b;
+  --color-danger-soft: #fef2f2;
+  --color-info: #0369a1;
+  --color-info-soft: #f0f9ff;
+  --color-purple: #6d28d9;
+  --color-purple-soft: #f5f3ff;
+  --color-sidebar-bg: #ffffff;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.1);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --sidebar-width: 240px;
+}
+
+[data-theme="dark"] {
+  --color-canvas: #0b0d12;
+  --color-surface: #12161f;
+  --color-surface-muted: #191e2a;
+  --color-surface-hover: #1e2433;
+  --color-border: #252c3b;
+  --color-border-strong: #374151;
+  --color-ink: #f3f4f6;
+  --color-body: #d1d5db;
+  --color-mute: #9ca3af;
+  --color-accent: #3b82f6;
+  --color-accent-hover: #60a5fa;
+  --color-accent-soft: rgba(59, 130, 246, 0.14);
+  --color-accent-ink: #93c5fd;
+  --color-success: #4ade80;
+  --color-success-soft: rgba(34, 197, 94, 0.14);
+  --color-warning: #fbbf24;
+  --color-warning-soft: rgba(245, 158, 11, 0.14);
+  --color-danger: #f87171;
+  --color-danger-hover: #ef4444;
+  --color-danger-soft: rgba(239, 68, 68, 0.14);
+  --color-info: #38bdf8;
+  --color-info-soft: rgba(56, 189, 248, 0.14);
+  --color-purple: #a78bfa;
+  --color-purple-soft: rgba(139, 92, 246, 0.15);
+  --color-sidebar-bg: #0f131b;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* App Shell */
+.wm-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.wm-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
+  background: var(--color-sidebar-bg);
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+  transform: translateX(-100%);
+  transition: transform 180ms ease;
+}
+
+.wm-sidebar.is-open {
+  transform: translateX(0);
+}
+
+.wm-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 35;
+  display: none;
+}
+
+.wm-sidebar-backdrop.is-open {
+  display: block;
+}
+
+.wm-main-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wm-mobile-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 56px;
+  padding: 0 1rem;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.wm-content {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2.5rem;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .wm-sidebar {
+    position: sticky;
+    height: 100vh;
+    transform: translateX(0);
+    flex-shrink: 0;
+  }
+  .wm-sidebar-backdrop,
+  .wm-mobile-header,
+  .wm-sidebar-close {
+    display: none !important;
+  }
+  .wm-content {
+    padding: 1.75rem 2rem 3rem;
+  }
+}
+
+/* Navigation */
+.wm-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-body);
+  text-decoration: none;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.wm-nav-link:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-ink);
+}
+
+.wm-nav-link[aria-current="page"] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+}
+
+/* Cards & Surfaces */
+.wm-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.wm-stat-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.wm-stat-value {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+.wm-stat-label {
+  font-size: 0.8125rem;
+  color: var(--color-mute);
+}
+
+/* Buttons */
+.wm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.45rem 0.875rem;
+  min-height: 36px;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.wm-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wm-btn-sm {
+  padding: 0.3rem 0.625rem;
+  min-height: 30px;
+  font-size: 0.8125rem;
+}
+
+.wm-btn-primary {
+  background: var(--color-accent);
+  color: #ffffff;
+}
+
+.wm-btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.wm-btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-border-strong);
+}
+
+.wm-btn-secondary:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.wm-btn-ghost {
+  background: transparent;
+  color: var(--color-body);
+}
+
+.wm-btn-ghost:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+  color: var(--color-ink);
+}
+
+.wm-btn-danger {
+  background: var(--color-danger);
+  color: #ffffff;
+}
+
+.wm-btn-danger:hover:not(:disabled) {
+  background: var(--color-danger-hover);
+}
+
+.wm-btn-icon {
+  padding: 0.375rem;
+  min-width: 34px;
+  min-height: 34px;
+}
+
+/* Forms */
+.wm-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-body);
+  margin-bottom: 0.3rem;
+}
+
+.wm-input,
+.wm-select,
+.wm-textarea {
+  width: 100%;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  padding: 0.45rem 0.65rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  min-height: 36px;
+}
+
+.wm-textarea {
+  min-height: 92px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.wm-input::placeholder,
+.wm-textarea::placeholder {
+  color: var(--color-mute);
+}
+
+.wm-input:focus,
+.wm-select:focus,
+.wm-textarea:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent-soft);
+}
+
+/* Badges */
+.wm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.wm-status-live { background: var(--color-success-soft); color: var(--color-success); }
+.wm-status-development { background: var(--color-accent-soft); color: var(--color-accent-ink); }
+.wm-status-testing { background: var(--color-purple-soft); color: var(--color-purple); }
+.wm-status-planning { background: var(--color-surface-muted); color: var(--color-body); }
+.wm-status-paused { background: var(--color-warning-soft); color: var(--color-warning); }
+.wm-status-archived { background: var(--color-surface-muted); color: var(--color-mute); }
+
+.wm-task-todo { background: var(--color-surface-muted); color: var(--color-body); }
+.wm-task-in_progress { background: var(--color-info-soft); color: var(--color-info); }
+.wm-task-completed { background: var(--color-success-soft); color: var(--color-success); }
+
+.wm-priority-low { background: var(--color-surface-muted); color: var(--color-mute); }
+.wm-priority-medium { background: var(--color-info-soft); color: var(--color-info); }
+.wm-priority-high { background: var(--color-warning-soft); color: var(--color-warning); }
+.wm-priority-urgent { background: var(--color-danger-soft); color: var(--color-danger); }
+
+/* Tabs */
+.wm-tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.wm-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.wm-tab {
+  position: relative;
+  padding: 0.6rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-mute);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wm-tab:hover {
+  color: var(--color-ink);
+}
+
+.wm-tab[aria-selected="true"] {
+  color: var(--color-accent-ink);
+  border-bottom-color: var(--color-accent);
+}
+
+/* Dialog / Modal */
+dialog.wm-dialog {
+  width: min(640px, calc(100vw - 1.5rem));
+  max-height: calc(100vh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+dialog.wm-dialog-sm {
+  width: min(440px, calc(100vw - 1.5rem));
+}
+
+dialog.wm-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.wm-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.wm-dialog-body {
+  padding: 1.25rem;
+  max-height: calc(100vh - 10rem);
+  overflow-y: auto;
+}
+
+.wm-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.875rem 1.25rem;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+}
+
+/* Toasts */
+.wm-toast-container {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(360px, calc(100vw - 2rem));
+}
+
+.wm-toast {
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+  font-size: 0.875rem;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.wm-toast-success { border-left: 3px solid var(--color-success); }
+.wm-toast-error { border-left: 3px solid var(--color-danger); }
+.wm-toast-info { border-left: 3px solid var(--color-accent); }
+.wm-toast-leaving { opacity: 0; transform: translateY(6px); }
+
+/* Responsive tables */
+.wm-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.wm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.wm-table th {
+  text-align: left;
+  padding: 0.65rem 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-mute);
+  background: var(--color-surface-muted);
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.wm-table td {
+  padding: 0.7rem 0.875rem;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-body);
+  vertical-align: top;
+}
+
+.wm-table tr:last-child td {
+  border-bottom: none;
+}
+
+.wm-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+
+.wm-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--color-accent);
+}

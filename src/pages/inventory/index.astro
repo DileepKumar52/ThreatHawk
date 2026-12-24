@@ -1,0 +1,110 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+---
+
+<AppLayout title="Technical Inventory" activeNav="inventory" description="Centralized inventory for domains, hosting, deployment platforms, repositories, and technology stacks.">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight m-0">Technical Inventory</h1>
+      <p class="text-sm text-(--color-mute) m-0 mt-1">Track domains, hosting, repositories, and technology stacks across all websites.</p>
+    </div>
+    <button type="button" id="inv-add-btn" class="wm-btn wm-btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span id="inv-add-label">Add Domain</span>
+    </button>
+  </div>
+
+  <div class="wm-tabs mb-5" role="tablist" aria-label="Inventory sections">
+    <button type="button" class="wm-tab" role="tab" aria-selected="true" data-inv-tab="domains">Domains</button>
+    <button type="button" class="wm-tab" role="tab" aria-selected="false" data-inv-tab="infrastructure">Hosting &amp; Deployment</button>
+    <button type="button" class="wm-tab" role="tab" aria-selected="false" data-inv-tab="repositories">Repositories</button>
+    <button type="button" class="wm-tab" role="tab" aria-selected="false" data-inv-tab="stack">Technology Stack</button>
+  </div>
+
+  <div id="inv-loading" class="wm-card p-8 text-center text-sm text-(--color-mute)">Loading inventory…</div>
+  <div id="inv-panel" hidden></div>
+
+  <!-- Domain Modal -->
+  <dialog id="wm-domain-dialog" class="wm-dialog wm-dialog-sm" aria-labelledby="wm-domain-title">
+    <form id="wm-domain-form" novalidate>
+      <div class="wm-dialog-header">
+        <h2 id="wm-domain-title" class="text-base font-semibold m-0">Add Domain</h2>
+        <button type="button" data-modal-close class="wm-btn wm-btn-ghost wm-btn-icon" aria-label="Close dialog">✕</button>
+      </div>
+      <div class="wm-dialog-body flex flex-col gap-3">
+        <input type="hidden" name="id" />
+        <div id="wm-domain-err" hidden class="p-2.5 rounded-md bg-(--color-danger-soft) text-(--color-danger) text-sm" role="alert"></div>
+        <div><label class="wm-label" for="df-name">Domain Name *</label><input id="df-name" name="domainName" type="text" class="wm-input" required placeholder="example.com" /></div>
+        <div><label class="wm-label" for="df-site">Associated Website</label><select id="df-site" name="websiteId" class="wm-select" data-inv-site-select></select></div>
+        <div><label class="wm-label" for="df-reg">Registrar</label><input id="df-reg" name="registrar" type="text" class="wm-input" placeholder="Cloudflare, Namecheap…" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="wm-label" for="df-purchase">Purchase Date</label><input id="df-purchase" name="purchaseDate" type="date" class="wm-input" /></div>
+          <div><label class="wm-label" for="df-renewal">Renewal Date</label><input id="df-renewal" name="renewalDate" type="date" class="wm-input" /></div>
+        </div>
+        <label class="flex items-center gap-2 text-sm text-(--color-body)"><input type="checkbox" name="autoRenew" /> Auto-renew enabled</label>
+        <div><label class="wm-label" for="df-notes">Notes</label><textarea id="df-notes" name="notes" class="wm-textarea" rows="2"></textarea></div>
+      </div>
+      <div class="wm-dialog-footer">
+        <button type="button" data-modal-close class="wm-btn wm-btn-secondary">Cancel</button>
+        <button type="submit" class="wm-btn wm-btn-primary">Save Domain</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Infrastructure Modal -->
+  <dialog id="wm-infra-dialog" class="wm-dialog wm-dialog-sm" aria-labelledby="wm-infra-title">
+    <form id="wm-infra-form" novalidate>
+      <div class="wm-dialog-header">
+        <h2 id="wm-infra-title" class="text-base font-semibold m-0">Add Hosting Record</h2>
+        <button type="button" data-modal-close class="wm-btn wm-btn-ghost wm-btn-icon" aria-label="Close dialog">✕</button>
+      </div>
+      <div class="wm-dialog-body flex flex-col gap-3">
+        <input type="hidden" name="id" />
+        <div id="wm-infra-err" hidden class="p-2.5 rounded-md bg-(--color-danger-soft) text-(--color-danger) text-sm" role="alert"></div>
+        <div><label class="wm-label" for="if-name">Name *</label><input id="if-name" name="name" type="text" class="wm-input" required placeholder="e.g. Production Worker" /></div>
+        <div><label class="wm-label" for="if-site">Associated Website</label><select id="if-site" name="websiteId" class="wm-select" data-inv-site-select></select></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="wm-label" for="if-host">Hosting Provider</label><input id="if-host" name="hostingProvider" type="text" class="wm-input" placeholder="Cloudflare" /></div>
+          <div><label class="wm-label" for="if-plat">Deployment Platform</label><input id="if-plat" name="deploymentPlatform" type="text" class="wm-input" placeholder="Workers Static Assets" /></div>
+        </div>
+        <div><label class="wm-label" for="if-prod">Production URL</label><input id="if-prod" name="productionUrl" type="url" class="wm-input" placeholder="https://example.com" /></div>
+        <div><label class="wm-label" for="if-prev">Preview URL</label><input id="if-prev" name="previewUrl" type="url" class="wm-input" placeholder="https://preview.example.com" /></div>
+        <div><label class="wm-label" for="if-notes">Notes</label><textarea id="if-notes" name="notes" class="wm-textarea" rows="2"></textarea></div>
+      </div>
+      <div class="wm-dialog-footer">
+        <button type="button" data-modal-close class="wm-btn wm-btn-secondary">Cancel</button>
+        <button type="submit" class="wm-btn wm-btn-primary">Save Record</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Repository Modal -->
+  <dialog id="wm-repo-dialog" class="wm-dialog wm-dialog-sm" aria-labelledby="wm-repo-title">
+    <form id="wm-repo-form" novalidate>
+      <div class="wm-dialog-header">
+        <h2 id="wm-repo-title" class="text-base font-semibold m-0">Add Repository</h2>
+        <button type="button" data-modal-close class="wm-btn wm-btn-ghost wm-btn-icon" aria-label="Close dialog">✕</button>
+      </div>
+      <div class="wm-dialog-body flex flex-col gap-3">
+        <input type="hidden" name="id" />
+        <div id="wm-repo-err" hidden class="p-2.5 rounded-md bg-(--color-danger-soft) text-(--color-danger) text-sm" role="alert"></div>
+        <div><label class="wm-label" for="rf-name">Repository Name *</label><input id="rf-name" name="name" type="text" class="wm-input" required placeholder="owner/repo" /></div>
+        <div><label class="wm-label" for="rf-url">Repository URL</label><input id="rf-url" name="url" type="url" class="wm-input" placeholder="https://github.com/owner/repo" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="wm-label" for="rf-branch">Default Branch</label><input id="rf-branch" name="defaultBranch" type="text" class="wm-input" value="main" /></div>
+          <div><label class="wm-label" for="rf-site">Associated Website</label><select id="rf-site" name="websiteId" class="wm-select" data-inv-site-select></select></div>
+        </div>
+        <div><label class="wm-label" for="rf-notes">Notes</label><textarea id="rf-notes" name="notes" class="wm-textarea" rows="2"></textarea></div>
+      </div>
+      <div class="wm-dialog-footer">
+        <button type="button" data-modal-close class="wm-btn wm-btn-secondary">Cancel</button>
+        <button type="submit" class="wm-btn wm-btn-primary">Save Repository</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    import { initInventoryPage } from '../../lib/pages/inventory';
+    initInventoryPage();
+  </script>
+</AppLayout>

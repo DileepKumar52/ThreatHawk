@@ -1,0 +1,111 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import { DATE_FORMATS, WEBSITE_STATUSES } from '../../types/models';
+---
+
+<AppLayout title="Settings" activeNav="settings" description="Configure Website Manager preferences, export or import JSON backups, and manage local data.">
+  <div class="mb-6">
+    <h1 class="text-2xl font-semibold tracking-tight m-0">Settings</h1>
+    <p class="text-sm text-(--color-mute) m-0 mt-1">Preferences and full local data control. All records are stored in this browser's IndexedDB.</p>
+  </div>
+
+  <div class="flex flex-col gap-5 max-w-3xl">
+    <!-- Preferences -->
+    <section class="wm-card p-5 flex flex-col gap-4" aria-labelledby="set-pref-heading">
+      <h2 id="set-pref-heading" class="text-base font-semibold m-0">Preferences</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="wm-label" for="set-theme">Theme</label>
+          <select id="set-theme" class="wm-select">
+            <option value="system">System default</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </div>
+        <div>
+          <label class="wm-label" for="set-date-format">Date format</label>
+          <select id="set-date-format" class="wm-select">
+            {DATE_FORMATS.map((d) => <option value={d.value}>{d.label}</option>)}
+          </select>
+        </div>
+        <div>
+          <label class="wm-label" for="set-default-status">Default new website status</label>
+          <select id="set-default-status" class="wm-select">
+            {WEBSITE_STATUSES.filter((s) => s.value !== 'archived').map((s) => <option value={s.value}>{s.label}</option>)}
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Backup & Export -->
+    <section class="wm-card p-5 flex flex-col gap-3" aria-labelledby="set-export-heading">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="set-export-heading" class="text-base font-semibold m-0">Export Backup</h2>
+          <p class="text-sm text-(--color-mute) m-0 mt-1">Download all websites, tasks, domains, hosting records, repositories, notes, settings, and activity as JSON.</p>
+        </div>
+        <button type="button" id="set-export-btn" class="wm-btn wm-btn-primary">Export JSON Backup</button>
+      </div>
+      <p class="text-xs text-(--color-mute) m-0">Last successful backup: <strong id="set-last-backup" class="text-(--color-ink)">Never</strong></p>
+    </section>
+
+    <!-- Import Backup -->
+    <section class="wm-card p-5 flex flex-col gap-3" aria-labelledby="set-import-heading">
+      <div>
+        <h2 id="set-import-heading" class="text-base font-semibold m-0">Import Backup</h2>
+        <p class="text-sm text-(--color-mute) m-0 mt-1">Restore a previously exported Website Manager JSON backup. Files are validated before importing.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="wm-btn wm-btn-secondary cursor-pointer" for="set-import-file">Choose Backup File</label>
+        <input id="set-import-file" type="file" accept="application/json,.json" class="sr-only" />
+        <span id="set-import-filename" class="text-xs text-(--color-mute)">No file selected</span>
+      </div>
+      <div id="set-import-error" hidden class="p-3 rounded-md bg-(--color-danger-soft) text-(--color-danger) text-sm" role="alert"></div>
+
+      <div id="set-import-preview" hidden class="p-4 rounded-md bg-(--color-surface-muted) border border-(--color-border) flex flex-col gap-3">
+        <h3 class="text-sm font-semibold m-0">Backup Preview</h3>
+        <div id="set-import-summary" class="text-xs text-(--color-body) grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <fieldset class="border-0 p-0 m-0 flex flex-col gap-2 text-sm">
+          <legend class="text-xs font-semibold text-(--color-mute) mb-1">Duplicate Handling Mode</legend>
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input type="radio" name="importMode" value="merge" checked class="mt-1" />
+            <span><strong>Merge (recommended):</strong> Adds new records and updates existing records that share the same ID. Unrelated local data is kept.</span>
+          </label>
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input type="radio" name="importMode" value="replace" class="mt-1" />
+            <span><strong>Replace all data:</strong> Clears all existing local records first, then restores the backup.</span>
+          </label>
+        </fieldset>
+        <div class="flex gap-2">
+          <button type="button" id="set-import-confirm-btn" class="wm-btn wm-btn-primary wm-btn-sm">Confirm Import</button>
+          <button type="button" id="set-import-cancel-btn" class="wm-btn wm-btn-secondary wm-btn-sm">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Local Storage Privacy Notice -->
+    <section class="wm-card p-5 flex flex-col gap-2">
+      <h2 class="text-base font-semibold m-0">Privacy &amp; Local Storage Notice</h2>
+      <p class="text-sm text-(--color-body) m-0 leading-relaxed">
+        Website Manager has no backend, analytics, or cloud database. All data stays in this browser's IndexedDB.
+        Browser-local storage is <strong>not encrypted</strong> against someone with physical or software access to your browser profile — avoid storing passwords, API keys, or secrets, and export regular backups.
+      </p>
+    </section>
+
+    <!-- Danger Zone -->
+    <section class="wm-card p-5 border-(--color-danger) flex flex-col gap-3" aria-labelledby="set-danger-heading">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="set-danger-heading" class="text-base font-semibold text-(--color-danger) m-0">Clear Application Data</h2>
+          <p class="text-sm text-(--color-mute) m-0 mt-1">Permanently erase all websites, tasks, domains, hosting records, repositories, notes, and activity from this browser.</p>
+        </div>
+        <button type="button" id="set-clear-btn" class="wm-btn wm-btn-danger">Clear All Data</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    import { initSettingsPage } from '../../lib/pages/settings';
+    initSettingsPage();
+  </script>
+</AppLayout>

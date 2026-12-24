@@ -6,6 +6,8 @@ dist/
 .astro/
 .wrangler/
 .vercel/
+playwright-report/
+test-results/
 
 # Environment variables
 .env

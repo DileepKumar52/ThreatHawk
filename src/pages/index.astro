@@ -1,10 +1,106 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import AppLayout from '../layouts/AppLayout.astro';
+import WebsiteModal from '../components/WebsiteModal.astro';
 ---
 
-<BaseLayout title="Website Manager" description="Website Manager project foundation.">
-  <main>
-    <h1>Website Manager</h1>
-    <p>Project foundation initialized. Implementation has not started yet.</p>
-  </main>
-</BaseLayout>
+<AppLayout title="Overview" activeNav="overview" description="Personal command center for managing multiple websites, next actions, tasks, and infrastructure.">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight m-0">Overview</h1>
+      <p class="text-sm text-(--color-mute) m-0 mt-1">Portfolio status, next actions, and tasks that need your attention.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" id="ov-add-website-btn" class="wm-btn wm-btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Add Website
+      </button>
+      <a href="/tasks/" class="wm-btn wm-btn-secondary">View Tasks</a>
+    </div>
+  </div>
+
+  <!-- Summary Stats (computed from IndexedDB) -->
+  <section aria-label="Portfolio summary statistics" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-6">
+    <div class="wm-stat-card">
+      <span class="wm-stat-label">Active Websites</span>
+      <span class="wm-stat-value" id="stat-total">—</span>
+    </div>
+    <div class="wm-stat-card">
+      <span class="wm-stat-label">Live</span>
+      <span class="wm-stat-value text-(--color-success)" id="stat-live">—</span>
+    </div>
+    <div class="wm-stat-card">
+      <span class="wm-stat-label">In Development</span>
+      <span class="wm-stat-value text-(--color-accent-ink)" id="stat-dev">—</span>
+    </div>
+    <div class="wm-stat-card">
+      <span class="wm-stat-label">Paused</span>
+      <span class="wm-stat-value text-(--color-warning)" id="stat-paused">—</span>
+    </div>
+    <div class="wm-stat-card">
+      <span class="wm-stat-label">Open Tasks</span>
+      <span class="wm-stat-value" id="stat-open-tasks">—</span>
+    </div>
+    <div class="wm-stat-card">
+      <span class="wm-stat-label">Overdue Tasks</span>
+      <span class="wm-stat-value text-(--color-danger)" id="stat-overdue-tasks">—</span>
+    </div>
+  </section>
+
+  <!-- Loading / Error State -->
+  <div id="ov-loading" class="wm-card p-8 text-center text-sm text-(--color-mute)">Loading workspace from IndexedDB…</div>
+  <div id="ov-error" hidden class="wm-card p-6 border-(--color-danger) bg-(--color-danger-soft) text-(--color-danger) text-sm" role="alert"></div>
+
+  <!-- Main Workspace -->
+  <div id="ov-content" hidden class="flex flex-col gap-6">
+    <!-- Empty State -->
+    <div id="ov-empty" hidden class="wm-card p-8 text-center flex flex-col items-center gap-3">
+      <div class="w-11 h-11 rounded-full bg-(--color-accent-soft) text-(--color-accent-ink) flex items-center justify-center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/>
+        </svg>
+      </div>
+      <h2 class="text-lg font-semibold m-0">Add your first website</h2>
+      <p class="text-sm text-(--color-mute) max-w-md m-0">
+        Track status, technical stack, pending tasks, notes, and the exact next action for every site you build. All data stays locally in your browser.
+      </p>
+      <div class="flex flex-wrap justify-center gap-2 mt-1">
+        <button type="button" id="ov-empty-add-btn" class="wm-btn wm-btn-primary">Add First Website</button>
+        <a href="/settings/" class="wm-btn wm-btn-secondary">Import Backup</a>
+      </div>
+    </div>
+
+    <!-- Active Portfolio Preview -->
+    <section id="ov-websites-section" hidden aria-labelledby="ov-websites-heading">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 id="ov-websites-heading" class="text-base font-semibold m-0">Active Websites</h2>
+        <a href="/websites/" class="text-sm font-medium text-(--color-accent-ink) no-underline hover:underline">Manage all →</a>
+      </div>
+      <div id="ov-websites-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Priority Tasks & Recent Activity -->
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <section class="wm-card lg:col-span-3 flex flex-col" aria-labelledby="ov-priority-heading">
+        <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-(--color-border)">
+          <h2 id="ov-priority-heading" class="text-sm font-semibold m-0">Tasks Needing Attention</h2>
+          <a href="/tasks/" class="text-xs font-medium text-(--color-accent-ink) no-underline hover:underline">All tasks →</a>
+        </div>
+        <div id="ov-priority-list" class="p-4 flex flex-col gap-2"></div>
+      </section>
+
+      <section class="wm-card lg:col-span-2 flex flex-col" aria-labelledby="ov-activity-heading">
+        <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-(--color-border)">
+          <h2 id="ov-activity-heading" class="text-sm font-semibold m-0">Recent Activity</h2>
+        </div>
+        <div id="ov-activity-list" class="p-4 flex flex-col gap-3"></div>
+      </section>
+    </div>
+  </div>
+
+  <WebsiteModal />
+
+  <script>
+    import { initOverviewPage } from '../lib/pages/overview';
+    initOverviewPage();
+  </script>
+</AppLayout>

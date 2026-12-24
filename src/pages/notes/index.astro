@@ -1,0 +1,89 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+---
+
+<AppLayout title="Notes" activeNav="notes" description="Lightweight documentation and notes for your websites.">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight m-0">Notes</h1>
+      <p class="text-sm text-(--color-mute) m-0 mt-1">Keep lightweight documentation, checklists, and ideas. Do not store passwords, API keys, or secrets here.</p>
+    </div>
+    <button type="button" id="nt-add-btn" class="wm-btn wm-btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      New Note
+    </button>
+  </div>
+
+  <div class="wm-card p-3 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <div class="lg:col-span-2">
+      <label for="nt-search" class="sr-only">Search notes</label>
+      <input id="nt-search" type="search" class="wm-input" placeholder="Search by title, content, or tag…" />
+    </div>
+    <div>
+      <label for="nt-filter-site" class="sr-only">Filter by website</label>
+      <select id="nt-filter-site" class="wm-select">
+        <option value="all">All websites + general</option>
+        <option value="__general__">General notes only</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="nt-loading" class="wm-card p-8 text-center text-sm text-(--color-mute)">Loading notes…</div>
+  <div id="nt-empty" hidden class="wm-card p-8 text-center flex flex-col items-center gap-3">
+    <p class="text-sm font-medium text-(--color-ink) m-0">No notes found</p>
+    <button type="button" id="nt-empty-add-btn" class="wm-btn wm-btn-primary wm-btn-sm">Create Note</button>
+  </div>
+  <div id="nt-grid" hidden class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+
+  <!-- Note Modal -->
+  <dialog id="wm-note-dialog" class="wm-dialog" aria-labelledby="wm-note-dialog-title">
+    <form id="wm-note-form" novalidate>
+      <div class="wm-dialog-header">
+        <h2 id="wm-note-dialog-title" class="text-base font-semibold m-0">New Note</h2>
+        <button type="button" data-modal-close class="wm-btn wm-btn-ghost wm-btn-icon" aria-label="Close dialog">✕</button>
+      </div>
+      <div class="wm-dialog-body flex flex-col gap-3">
+        <input type="hidden" name="id" />
+        <div id="wm-note-err" hidden class="p-2.5 rounded-md bg-(--color-danger-soft) text-(--color-danger) text-sm" role="alert"></div>
+        <div>
+          <label class="wm-label" for="nf-title">Title *</label>
+          <input id="nf-title" name="title" type="text" class="wm-input" required placeholder="e.g. SEO Launch Checklist" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="wm-label" for="nf-site">Associated Website</label>
+            <select id="nf-site" name="websiteId" class="wm-select">
+              <option value="">General note</option>
+            </select>
+          </div>
+          <div>
+            <label class="wm-label" for="nf-tags">Tags (comma-separated)</label>
+            <input id="nf-tags" name="tags" type="text" class="wm-input" placeholder="seo, launch, checklist" />
+          </div>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="wm-label m-0" for="nf-content">Content</label>
+            <div class="flex gap-1">
+              <button type="button" class="wm-btn wm-btn-ghost wm-btn-sm" data-md-insert="## ">H2</button>
+              <button type="button" class="wm-btn wm-btn-ghost wm-btn-sm" data-md-insert="**bold**">Bold</button>
+              <button type="button" class="wm-btn wm-btn-ghost wm-btn-sm" data-md-insert="- ">List</button>
+              <button type="button" class="wm-btn wm-btn-ghost wm-btn-sm" data-md-insert="[text](https://)">Link</button>
+            </div>
+          </div>
+          <textarea id="nf-content" name="content" class="wm-textarea font-mono text-xs" rows="7" placeholder="# Heading&#10;- Item one&#10;- Item two&#10;&#10;Supports **bold**, *italic*, `code`, and [links](https://example.com)."></textarea>
+          <p class="text-[11px] text-(--color-mute) m-0">Security reminder: never store passwords, tokens, or API keys in plain notes.</p>
+        </div>
+      </div>
+      <div class="wm-dialog-footer">
+        <button type="button" data-modal-close class="wm-btn wm-btn-secondary">Cancel</button>
+        <button type="submit" class="wm-btn wm-btn-primary">Save Note</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    import { initNotesPage } from '../../lib/pages/notes';
+    initNotesPage();
+  </script>
+</AppLayout>

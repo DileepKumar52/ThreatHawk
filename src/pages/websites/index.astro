@@ -1,0 +1,58 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import WebsiteModal from '../../components/WebsiteModal.astro';
+import { WEBSITE_STATUSES } from '../../types/models';
+---
+
+<AppLayout title="My Websites" activeNav="websites" description="Manage your website portfolio, statuses, next actions, and technical details.">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight m-0">My Websites</h1>
+      <p class="text-sm text-(--color-mute) m-0 mt-1">Search, filter, update next actions, archive, or inspect every website in your portfolio.</p>
+    </div>
+    <button type="button" id="ws-add-btn" class="wm-btn wm-btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Add Website
+    </button>
+  </div>
+
+  <!-- Search / Filter / Sort Bar -->
+  <div class="wm-card p-3 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <div class="sm:col-span-2 lg:col-span-2">
+      <label for="ws-search" class="sr-only">Search websites</label>
+      <input id="ws-search" type="search" class="wm-input" placeholder="Search by name, domain, framework, or next action…" />
+    </div>
+    <div>
+      <label for="ws-filter-status" class="sr-only">Filter by status</label>
+      <select id="ws-filter-status" class="wm-select">
+        <option value="active">All active (exclude archived)</option>
+        <option value="all">All statuses (include archived)</option>
+        {WEBSITE_STATUSES.map((s) => <option value={s.value}>{s.label}</option>)}
+      </select>
+    </div>
+    <div>
+      <label for="ws-sort" class="sr-only">Sort websites</label>
+      <select id="ws-sort" class="wm-select">
+        <option value="updated">Recently updated</option>
+        <option value="name">Name (A–Z)</option>
+        <option value="created">Newest created</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="ws-loading" class="wm-card p-8 text-center text-sm text-(--color-mute)">Loading websites…</div>
+  <div id="ws-error" hidden class="wm-card p-5 bg-(--color-danger-soft) text-(--color-danger) text-sm" role="alert"></div>
+  <div id="ws-empty" hidden class="wm-card p-8 text-center flex flex-col items-center gap-3">
+    <p class="text-sm font-medium text-(--color-ink) m-0" id="ws-empty-title">No websites found</p>
+    <p class="text-xs text-(--color-mute) m-0" id="ws-empty-desc">Add your first website to get started.</p>
+    <button type="button" id="ws-empty-add-btn" class="wm-btn wm-btn-primary wm-btn-sm">Add Website</button>
+  </div>
+  <div id="ws-grid" hidden class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+  <WebsiteModal />
+
+  <script>
+    import { initWebsitesPage } from '../../lib/pages/websites';
+    initWebsitesPage();
+  </script>
+</AppLayout>
