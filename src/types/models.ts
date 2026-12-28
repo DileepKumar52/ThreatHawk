@@ -69,6 +69,7 @@ export interface DomainRecord {
   id: string;
   domainName: string;
   websiteId: string | null;
+  isPrimary?: boolean;
   registrar: string;
   purchaseDate: string; // YYYY-MM-DD or ''
   renewalDate: string; // YYYY-MM-DD or ''
@@ -122,6 +123,12 @@ export type ActivityEntityType =
   | 'settings'
   | 'backup';
 
+export interface ActivityChange {
+  field: string;
+  from: string;
+  to: string;
+}
+
 export interface ActivityRecord {
   id: string;
   entityType: ActivityEntityType;
@@ -129,6 +136,7 @@ export interface ActivityRecord {
   websiteId: string | null;
   action: string; // e.g., 'created', 'updated', 'completed', 'status_changed', 'archived', 'restored', 'deleted', 'exported', 'imported'
   summary: string;
+  changes?: ActivityChange[];
   createdAt: string;
 }
 

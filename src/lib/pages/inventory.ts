@@ -63,7 +63,12 @@ function renderPanel(): void {
               .map(
                 (d) => `
               <tr>
-                <td class="font-medium text-(--color-ink)">${escapeHtml(d.domainName)}</td>
+                <td class="font-medium text-(--color-ink)">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span>${escapeHtml(d.domainName)}</span>
+                    ${d.isPrimary ? '<span class="wm-badge wm-status-development">Primary</span>' : ''}
+                  </div>
+                </td>
                 <td>${siteLink(d.websiteId, siteMap)}</td>
                 <td>${escapeHtml(d.registrar || '—')}</td>
                 <td class="tabular-nums">${escapeHtml(formatDate(d.purchaseDate, dateFormat))}</td>

@@ -10,10 +10,16 @@ import { WEBSITE_STATUSES } from '../../types/models';
       <h1 class="text-2xl font-semibold tracking-tight m-0">My Websites</h1>
       <p class="text-sm text-(--color-mute) m-0 mt-1">Search, filter, update next actions, archive, or inspect every website in your portfolio.</p>
     </div>
-    <button type="button" id="ws-add-btn" class="wm-btn wm-btn-primary">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      Add Website
-    </button>
+    <div class="flex items-center gap-2">
+      <div class="wm-view-toggle" role="group" aria-label="Layout view">
+        <button type="button" id="ws-view-grid" aria-pressed="true">Grid</button>
+        <button type="button" id="ws-view-list" aria-pressed="false">List</button>
+      </div>
+      <button type="button" id="ws-add-btn" class="wm-btn wm-btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Add Website
+      </button>
+    </div>
   </div>
 
   <!-- Search / Filter / Sort Bar -->

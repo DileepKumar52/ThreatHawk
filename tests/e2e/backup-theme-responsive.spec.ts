@@ -108,7 +108,7 @@ test.describe('Backup, Theme, Navigation & Responsive QA', () => {
       const errors = attachErrorMonitors(page);
       await page.setViewportSize(vp);
 
-      for (const route of ['/', '/websites/', '/tasks/', '/inventory/', '/notes/', '/settings/']) {
+      for (const route of ['/', '/activity/', '/websites/', '/tasks/', '/inventory/', '/notes/', '/settings/']) {
         await page.goto(route, { waitUntil: 'networkidle' });
         await expect(page.locator('main#wm-main')).toBeVisible();
         const overflow = await page.evaluate(

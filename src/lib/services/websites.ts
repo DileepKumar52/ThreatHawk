@@ -1,7 +1,8 @@
-import type { Priority, Website, WebsiteCategory, WebsiteStatus } from '../../types/models';
+import type { ActivityChange, Priority, Website, WebsiteCategory, WebsiteStatus } from '../../types/models';
 import { deleteRecord, getAll, getById, putRecord, runInTransaction } from '../db/database';
 import { generateId, isValidSafeUrl, normalizeDomain, nowIso, statusLabel } from '../utils';
 import { logActivity } from './activities';
+import { syncPrimaryDomainForWebsite } from './inventory';
 
 export interface WebsiteInput {
   name: string;
@@ -95,6 +96,14 @@ export async function createWebsite(input: WebsiteInput): Promise<Website> {
   };
 
   await putRecord('websites', website);
+  if (website.primaryDomain) {
+    await syncPrimaryDomainForWebsite({
+      websiteId: website.id,
+      previousPrimaryDomain: '',
+      primaryDomain: website.primaryDomain,
+      registrar: website.domainRegistrar,
+    });
+  }
   await logActivity({
     entityType: 'website',
     entityId: website.id,
@@ -146,6 +155,35 @@ export async function updateWebsite(id: string, partial: Partial<WebsiteInput>):
 
   await putRecord('websites', updated);
 
+  if (
+    updated.primaryDomain !== existing.primaryDomain ||
+    updated.domainRegistrar !== existing.domainRegistrar
+  ) {
+    await syncPrimaryDomainForWebsite({
+      websiteId: updated.id,
+      previousPrimaryDomain: existing.primaryDomain,
+      primaryDomain: updated.primaryDomain,
+      registrar: updated.domainRegistrar,
+    });
+  }
+
+  const changes: ActivityChange[] = [];
+  if (existing.status !== updated.status) {
+    changes.push({ field: 'status', from: statusLabel(existing.status), to: statusLabel(updated.status) });
+  }
+  if (existing.nextAction !== updated.nextAction) {
+    changes.push({ field: 'nextAction', from: existing.nextAction || '—', to: updated.nextAction || '—' });
+  }
+  if (existing.primaryDomain !== updated.primaryDomain) {
+    changes.push({ field: 'primaryDomain', from: existing.primaryDomain || '—', to: updated.primaryDomain || '—' });
+  }
+  if (existing.priority !== updated.priority) {
+    changes.push({ field: 'priority', from: existing.priority, to: updated.priority });
+  }
+  if (existing.progress !== updated.progress) {
+    changes.push({ field: 'progress', from: `${existing.progress}%`, to: `${updated.progress}%` });
+  }
+
   if (statusChanged) {
     await logActivity({
       entityType: 'website',
@@ -153,16 +191,18 @@ export async function updateWebsite(id: string, partial: Partial<WebsiteInput>):
       websiteId: updated.id,
       action: 'status_changed',
       summary: `Changed "${updated.name}" status from ${statusLabel(existing.status)} to ${statusLabel(updated.status)}`,
+      changes,
     });
   } else if (nextActionChanged && Object.keys(partial).length === 1) {
     await logActivity({
       entityType: 'website',
       entityId: updated.id,
       websiteId: updated.id,
-      action: 'updated',
+      action: 'next_action_changed',
       summary: updated.nextAction
         ? `Updated next action for "${updated.name}": ${updated.nextAction}`
         : `Cleared next action for "${updated.name}"`,
+      changes,
     });
   } else {
     await logActivity({
@@ -171,6 +211,7 @@ export async function updateWebsite(id: string, partial: Partial<WebsiteInput>):
       websiteId: updated.id,
       action: 'updated',
       summary: `Updated website "${updated.name}"`,
+      changes,
     });
   }
 

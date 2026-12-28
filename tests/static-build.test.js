@@ -10,6 +10,7 @@ const distDir = path.join(rootDir, 'dist');
 
 const ROUTES = [
   'index.html',
+  'activity/index.html',
   'websites/index.html',
   'websites/detail/index.html',
   'tasks/index.html',

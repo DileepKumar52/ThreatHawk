@@ -25,8 +25,11 @@ test.describe('Website management & Overview lifecycle', () => {
     await page.fill('#wf-domain', 'https://alpha-tool.example');
     await page.fill('#wf-next-action', 'Publish landing page');
     await page.selectOption('#wf-status', 'development');
+    await page.locator('details[data-wm-section="project"] > summary').click();
     await page.fill('#wf-progress', '45');
+    await page.locator('details[data-wm-section="technology"] > summary').click();
     await page.fill('#wf-framework', 'Astro');
+    await page.locator('details[data-wm-section="infrastructure"] > summary').click();
     await page.fill('#wf-host', 'Cloudflare');
     await page.click('#wm-website-submit-btn');
 
@@ -115,7 +118,7 @@ test.describe('Website management & Overview lifecycle', () => {
     // Delete Alpha Tool with default unlink policy — associated task & note must survive!
     const alphaCard = page.locator('#ws-grid article', { hasText: 'Alpha Tool' });
     await alphaCard.locator('[data-ws-delete]').click();
-    await expect(page.locator('#wm-confirm-dialog')).toContainText('1 task(s), 1 note(s)');
+    await expect(page.locator('#wm-confirm-dialog')).toContainText('1 task(s), 1 note(s), 1 domain(s)');
     await page.locator('#wm-confirm-dialog [data-confirm-ok]').click();
     await expect(page.locator('#ws-grid')).not.toContainText('Alpha Tool');
 

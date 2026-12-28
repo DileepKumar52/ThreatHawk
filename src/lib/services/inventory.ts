@@ -19,16 +19,107 @@ export async function listDomains(): Promise<DomainRecord[]> {
   return list.sort((a, b) => a.domainName.localeCompare(b.domainName));
 }
 
+/**
+ * Ensures each website's `primaryDomain` is reflected as a single `isPrimary: true`
+ * domain record without duplicating or overwriting additional non-primary domains.
+ */
+export async function syncPrimaryDomainForWebsite(params: {
+  websiteId: string;
+  previousPrimaryDomain: string;
+  primaryDomain: string;
+  registrar?: string;
+}): Promise<void> {
+  const nextDomain = normalizeDomain(params.primaryDomain);
+  const prevDomain = normalizeDomain(params.previousPrimaryDomain);
+  const all = await getAll('domains');
+
+  const existingPrimary = all.find(
+    (d) =>
+      d.websiteId === params.websiteId &&
+      (d.isPrimary === true || (prevDomain && normalizeDomain(d.domainName) === prevDomain))
+  );
+
+  if (!nextDomain) {
+    // Primary domain cleared on website; leave user-entered renewal/notes records intact
+    // by demoting isPrimary instead of silently deleting data.
+    if (existingPrimary && existingPrimary.isPrimary) {
+      await putRecord('domains', { ...existingPrimary, isPrimary: false, updatedAt: nowIso() });
+    }
+    return;
+  }
+
+  const ts = nowIso();
+  if (existingPrimary) {
+    await putRecord('domains', {
+      ...existingPrimary,
+      domainName: nextDomain,
+      isPrimary: true,
+      registrar: params.registrar !== undefined && params.registrar.trim()
+        ? params.registrar.trim()
+        : existingPrimary.registrar,
+      updatedAt: ts,
+    });
+    return;
+  }
+
+  // Avoid duplicate domain record if one with the same normalized name already exists
+  const matchingExisting = all.find((d) => normalizeDomain(d.domainName) === nextDomain);
+  if (matchingExisting) {
+    if (!matchingExisting.websiteId || matchingExisting.websiteId === params.websiteId) {
+      await putRecord('domains', {
+        ...matchingExisting,
+        websiteId: params.websiteId,
+        isPrimary: true,
+        registrar: params.registrar !== undefined && params.registrar.trim()
+          ? params.registrar.trim()
+          : matchingExisting.registrar,
+        updatedAt: ts,
+      });
+    }
+    return;
+  }
+
+  await putRecord('domains', {
+    id: generateId(),
+    domainName: nextDomain,
+    websiteId: params.websiteId,
+    isPrimary: true,
+    registrar: (params.registrar ?? '').trim(),
+    purchaseDate: '',
+    renewalDate: '',
+    autoRenew: false,
+    notes: '',
+    createdAt: ts,
+    updatedAt: ts,
+  });
+}
+
 export async function saveDomain(input: DomainInput, id?: string): Promise<DomainRecord> {
   const domainName = normalizeDomain(input.domainName ?? '');
   if (!domainName) throw new Error('Domain name is required.');
 
-  const existing = id ? await getById('domains', id) : undefined;
+  const all = await listDomains();
+  let existing = id ? await getById('domains', id) : undefined;
+
+  // Duplicate prevention:
+  // If adding a new record whose domain matches an existing primary record on the same website,
+  // merge metadata into that record instead of creating a duplicate.
+  // Otherwise reject conflicting duplicate domain names.
+  const duplicate = all.find((d) => d.domainName === domainName && d.id !== existing?.id);
+  if (duplicate) {
+    if (!existing && duplicate.isPrimary && duplicate.websiteId && duplicate.websiteId === (input.websiteId || null)) {
+      existing = duplicate;
+    } else {
+      throw new Error(`Domain "${domainName}" is already in your inventory.`);
+    }
+  }
+
   const ts = nowIso();
   const record: DomainRecord = {
     id: existing?.id ?? generateId(),
     domainName,
     websiteId: input.websiteId ? input.websiteId : null,
+    isPrimary: existing?.isPrimary,
     registrar: (input.registrar ?? '').trim(),
     purchaseDate: input.purchaseDate ?? '',
     renewalDate: input.renewalDate ?? '',
@@ -38,12 +129,21 @@ export async function saveDomain(input: DomainInput, id?: string): Promise<Domai
     updatedAt: ts,
   };
   await putRecord('domains', record);
+
+  const changes: { field: string; from: string; to: string }[] = [];
+  if (existing) {
+    if (existing.domainName !== record.domainName) changes.push({ field: 'domainName', from: existing.domainName, to: record.domainName });
+    if (existing.registrar !== record.registrar) changes.push({ field: 'registrar', from: existing.registrar || '—', to: record.registrar || '—' });
+    if (existing.renewalDate !== record.renewalDate) changes.push({ field: 'renewalDate', from: existing.renewalDate || '—', to: record.renewalDate || '—' });
+  }
+
   await logActivity({
     entityType: 'domain',
     entityId: record.id,
     websiteId: record.websiteId,
     action: existing ? 'updated' : 'created',
     summary: `${existing ? 'Updated' : 'Added'} domain "${record.domainName}"`,
+    changes,
   });
   return record;
 }

@@ -1,7 +1,7 @@
 import type { StoreMap, StoreName } from '../../types/models';
 
 export const DB_NAME = 'website-manager-db';
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 export const ALL_STORES: StoreName[] = [
   'websites',
@@ -16,7 +16,7 @@ export const ALL_STORES: StoreName[] = [
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
-function applyMigrations(db: IDBDatabase, oldVersion: number): void {
+function applyMigrations(db: IDBDatabase, tx: IDBTransaction | null, oldVersion: number): void {
   if (oldVersion < 1) {
     const websites = db.createObjectStore('websites', { keyPath: 'id' });
     websites.createIndex('status', 'status', { unique: false });
@@ -55,6 +55,15 @@ function applyMigrations(db: IDBDatabase, oldVersion: number): void {
 
     db.createObjectStore('settings', { keyPath: 'id' });
   }
+
+  // Non-destructive v2 migration: add action index on activities for filtering
+  // while preserving all existing v1 records and relationships.
+  if (oldVersion < 2 && db.objectStoreNames.contains('activities') && tx) {
+    const activitiesStore = tx.objectStore('activities');
+    if (!activitiesStore.indexNames.contains('action')) {
+      activitiesStore.createIndex('action', 'action', { unique: false });
+    }
+  }
 }
 
 export function openDatabase(): Promise<IDBDatabase> {
@@ -69,7 +78,7 @@ export function openDatabase(): Promise<IDBDatabase> {
 
     request.onupgradeneeded = (event) => {
       const db = request.result;
-      applyMigrations(db, event.oldVersion);
+      applyMigrations(db, request.transaction, event.oldVersion);
     };
 
     request.onsuccess = () => {

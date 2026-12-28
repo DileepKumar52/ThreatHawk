@@ -71,6 +71,7 @@ test.describe('Tasks, Technical Inventory, and Notes', () => {
     await page.goto('/websites/');
     await page.click('#ws-add-btn');
     await page.fill('#wf-name', 'Infra Site');
+    await page.locator('details[data-wm-section="technology"] > summary').click();
     await page.fill('#wf-framework', 'Astro 7');
     await page.fill('#wf-language', 'TypeScript');
     await page.click('#wm-website-submit-btn');

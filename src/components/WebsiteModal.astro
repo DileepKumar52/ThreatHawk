@@ -13,10 +13,11 @@ import { PRIORITIES, WEBSITE_CATEGORIES, WEBSITE_STATUSES } from '../types/model
       </button>
     </div>
 
-    <div class="wm-dialog-body flex flex-col gap-5">
+    <div class="wm-dialog-body flex flex-col gap-4">
       <input type="hidden" name="id" />
       <div id="wm-website-form-error" hidden class="p-3 rounded-md bg-(--color-danger-soft) text-(--color-danger) text-sm" role="alert"></div>
 
+      <!-- 1. Basic Information (always visible) -->
       <section class="flex flex-col gap-3">
         <h3 class="text-xs font-semibold uppercase tracking-wider text-(--color-mute) m-0">Basic Information</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -40,13 +41,7 @@ import { PRIORITIES, WEBSITE_CATEGORIES, WEBSITE_STATUSES } from '../types/model
           <textarea id="wf-description" name="description" class="wm-textarea" rows="2" placeholder="Brief summary of the website and its goal."></textarea>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="wm-label" for="wf-category">Category</label>
-            <select id="wf-category" name="category" class="wm-select">
-              {WEBSITE_CATEGORIES.map((c) => <option value={c.value}>{c.label}</option>)}
-            </select>
-          </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="wm-label" for="wf-status">Status</label>
             <select id="wf-status" name="status" class="wm-select">
@@ -60,8 +55,18 @@ import { PRIORITIES, WEBSITE_CATEGORIES, WEBSITE_STATUSES } from '../types/model
             </select>
           </div>
         </div>
+      </section>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <!-- 2. Project Management (collapsible) -->
+      <details class="wm-form-section" data-wm-section="project">
+        <summary>Project Management (Optional)</summary>
+        <div class="wm-form-section-body grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="wm-label" for="wf-category">Category</label>
+            <select id="wf-category" name="category" class="wm-select">
+              {WEBSITE_CATEGORIES.map((c) => <option value={c.value}>{c.label}</option>)}
+            </select>
+          </div>
           <div>
             <label class="wm-label" for="wf-progress">Progress (0–100%)</label>
             <input id="wf-progress" name="progress" type="number" min="0" max="100" step="1" class="wm-input" value="0" />
@@ -75,11 +80,12 @@ import { PRIORITIES, WEBSITE_CATEGORIES, WEBSITE_STATUSES } from '../types/model
             <input id="wf-launch-date" name="launchDate" type="date" class="wm-input" />
           </div>
         </div>
-      </section>
+      </details>
 
-      <section class="flex flex-col gap-3 pt-4 border-t border-(--color-border)">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-(--color-mute) m-0">Technical Details (Optional)</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <!-- 3. Technology (collapsible) -->
+      <details class="wm-form-section" data-wm-section="technology">
+        <summary>Technology (Optional)</summary>
+        <div class="wm-form-section-body grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="wm-label" for="wf-framework">Framework</label>
             <input id="wf-framework" name="framework" type="text" class="wm-input" placeholder="Astro, Next.js, React, WordPress…" />
@@ -100,6 +106,13 @@ import { PRIORITIES, WEBSITE_CATEGORIES, WEBSITE_STATUSES } from '../types/model
             <label class="wm-label" for="wf-libs">Important Libraries</label>
             <input id="wf-libs" name="importantLibraries" type="text" class="wm-input" placeholder="e.g. Zod, Playwright, Drizzle" />
           </div>
+        </div>
+      </details>
+
+      <!-- 4. Infrastructure (collapsible) -->
+      <details class="wm-form-section" data-wm-section="infrastructure">
+        <summary>Infrastructure (Optional)</summary>
+        <div class="wm-form-section-body grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="wm-label" for="wf-host">Hosting Provider</label>
             <input id="wf-host" name="hostingProvider" type="text" class="wm-input" placeholder="Cloudflare, Vercel, Netlify…" />
@@ -116,6 +129,13 @@ import { PRIORITIES, WEBSITE_CATEGORIES, WEBSITE_STATUSES } from '../types/model
             <label class="wm-label" for="wf-dns">DNS Provider</label>
             <input id="wf-dns" name="dnsProvider" type="text" class="wm-input" placeholder="Cloudflare DNS…" />
           </div>
+        </div>
+      </details>
+
+      <!-- 5. Important Links (collapsible) -->
+      <details class="wm-form-section" data-wm-section="links">
+        <summary>Important Links (Optional)</summary>
+        <div class="wm-form-section-body grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="sm:col-span-2">
             <label class="wm-label" for="wf-repo">GitHub Repository URL</label>
             <input id="wf-repo" name="githubRepoUrl" type="url" class="wm-input" placeholder="https://github.com/username/repo" />
@@ -129,7 +149,7 @@ import { PRIORITIES, WEBSITE_CATEGORIES, WEBSITE_STATUSES } from '../types/model
             <input id="wf-preview-url" name="previewUrl" type="url" class="wm-input" placeholder="https://preview.example.com" />
           </div>
         </div>
-      </section>
+      </details>
     </div>
 
     <div class="wm-dialog-footer">

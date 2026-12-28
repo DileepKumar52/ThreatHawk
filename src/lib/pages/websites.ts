@@ -24,6 +24,7 @@ import { escapeHtml, formatDate } from '../utils';
 
 let allWebsites: Website[] = [];
 let dateFormat: DateFormat = 'MMM D, YYYY';
+let viewMode: 'grid' | 'list' = 'grid';
 
 function readWebsiteForm(form: HTMLFormElement): WebsiteInput {
   const fd = new FormData(form);
@@ -122,6 +123,50 @@ function renderFiltered(): void {
 
   empty.hidden = true;
   grid.hidden = false;
+
+  if (viewMode === 'list') {
+    grid.className = 'wm-card wm-table-wrap';
+    grid.innerHTML = `
+      <table class="wm-table">
+        <thead>
+          <tr><th>Website</th><th>Status</th><th>Next Action</th><th>Stack</th><th>Updated</th><th></th></tr>
+        </thead>
+        <tbody>
+          ${filtered
+            .map((site) => {
+              const stack = [site.framework, site.hostingProvider].filter(Boolean).join(' • ') || '—';
+              const isArchived = site.status === 'archived';
+              return `
+                <tr>
+                  <td>
+                    <a href="/websites/detail/?id=${encodeURIComponent(site.id)}" class="font-medium text-(--color-ink) no-underline hover:text-(--color-accent-ink) block">${escapeHtml(site.name)}</a>
+                    <span class="text-xs text-(--color-mute)">${escapeHtml(site.primaryDomain || 'No domain')}</span>
+                  </td>
+                  <td>${websiteStatusBadge(site.status)}</td>
+                  <td class="max-w-[260px] text-xs text-(--color-body)">${escapeHtml(site.nextAction || '—')}</td>
+                  <td class="text-xs text-(--color-mute)">${escapeHtml(stack)}</td>
+                  <td class="text-xs text-(--color-mute) tabular-nums whitespace-nowrap">${escapeHtml(formatDate(site.updatedAt, dateFormat))}</td>
+                  <td class="text-right whitespace-nowrap">
+                    <button type="button" class="wm-btn wm-btn-ghost wm-btn-sm" data-ws-edit="${escapeHtml(site.id)}">Edit</button>
+                    ${
+                      isArchived
+                        ? `<button type="button" class="wm-btn wm-btn-ghost wm-btn-sm" data-ws-restore="${escapeHtml(site.id)}">Restore</button>`
+                        : `<button type="button" class="wm-btn wm-btn-ghost wm-btn-sm" data-ws-archive="${escapeHtml(site.id)}">Archive</button>`
+                    }
+                    <button type="button" class="wm-btn wm-btn-ghost wm-btn-sm text-(--color-danger)" data-ws-delete="${escapeHtml(site.id)}">Delete</button>
+                  </td>
+                </tr>
+              `;
+            })
+            .join('')}
+        </tbody>
+      </table>
+    `;
+    bindCardActions();
+    return;
+  }
+
+  grid.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4';
   grid.innerHTML = filtered
     .map((site) => {
       const stack = [site.framework, site.language, site.hostingProvider].filter(Boolean).join(' • ') || 'Stack not specified';
@@ -340,6 +385,9 @@ export function initWebsitesPage(): void {
   const openAdd = async () => {
     if (!form || !dialog) return;
     form.reset();
+    form.querySelectorAll<HTMLDetailsElement>('details.wm-form-section').forEach((d) => {
+      d.open = false;
+    });
     (form.elements.namedItem('id') as HTMLInputElement).value = '';
     if (formErr) formErr.hidden = true;
     try {
@@ -357,6 +405,17 @@ export function initWebsitesPage(): void {
   document.getElementById('ws-search')?.addEventListener('input', renderFiltered);
   document.getElementById('ws-filter-status')?.addEventListener('change', renderFiltered);
   document.getElementById('ws-sort')?.addEventListener('change', renderFiltered);
+
+  const gridBtn = document.getElementById('ws-view-grid');
+  const listBtn = document.getElementById('ws-view-list');
+  const setView = (mode: 'grid' | 'list') => {
+    viewMode = mode;
+    gridBtn?.setAttribute('aria-pressed', String(mode === 'grid'));
+    listBtn?.setAttribute('aria-pressed', String(mode === 'list'));
+    renderFiltered();
+  };
+  gridBtn?.addEventListener('click', () => setView('grid'));
+  listBtn?.addEventListener('click', () => setView('list'));
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();

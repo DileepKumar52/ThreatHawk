@@ -1,0 +1,46 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+---
+
+<AppLayout title="Activity History" activeNav="overview" description="Chronological history of changes across all websites, tasks, inventory, and notes.">
+  <div class="mb-4">
+    <a href="/" class="text-sm text-(--color-mute) no-underline hover:text-(--color-ink)">← Back to Overview</a>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight m-0">Activity History</h1>
+      <p class="text-sm text-(--color-mute) m-0 mt-1">Chronological log of meaningful changes across your entire portfolio.</p>
+    </div>
+  </div>
+
+  <div class="wm-card p-3 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <div>
+      <label for="act-filter-website" class="sr-only">Filter by website</label>
+      <select id="act-filter-website" class="wm-select">
+        <option value="all">All websites &amp; general</option>
+      </select>
+    </div>
+    <div>
+      <label for="act-filter-date" class="sr-only">Filter by date range</label>
+      <select id="act-filter-date" class="wm-select">
+        <option value="all">All time</option>
+        <option value="today">Today</option>
+        <option value="7d">Last 7 days</option>
+        <option value="30d">Last 30 days</option>
+      </select>
+    </div>
+    <div class="flex items-center text-xs text-(--color-mute) px-1">
+      <span id="act-count"></span>
+    </div>
+  </div>
+
+  <div id="act-loading" class="wm-card p-8 text-center text-sm text-(--color-mute)">Loading activity history…</div>
+  <div id="act-empty" hidden class="wm-card p-8 text-center text-sm text-(--color-mute)">No activity matches the selected filters.</div>
+  <div id="act-list" hidden class="wm-card divide-y divide-(--color-border)"></div>
+
+  <script>
+    import { initActivityPage } from '../../lib/pages/activity';
+    initActivityPage();
+  </script>
+</AppLayout>

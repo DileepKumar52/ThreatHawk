@@ -227,6 +227,9 @@ export function initOverviewPage(): void {
   const openAddModal = async () => {
     if (!form || !dialog) return;
     form.reset();
+    form.querySelectorAll<HTMLDetailsElement>('details.wm-form-section').forEach((d) => {
+      d.open = false;
+    });
     if (formErr) formErr.hidden = true;
     try {
       const settings = await getSettings();

@@ -29,7 +29,7 @@ async function readAllStores(page: Page): Promise<StoreDump> {
     ] as const;
 
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const req = indexedDB.open('website-manager-db', 1);
+      const req = indexedDB.open('website-manager-db');
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
@@ -54,6 +54,7 @@ async function seedFullDataset(page: Page): Promise<void> {
   await page.click('#ws-add-btn');
   await page.fill('#wf-name', 'Alpha Site');
   await page.fill('#wf-domain', 'alpha.example');
+  await page.locator('details[data-wm-section="technology"] > summary').click();
   await page.fill('#wf-framework', 'Astro');
   await page.click('#wm-website-submit-btn');
   await expect(page.locator('#ws-grid')).toContainText('Alpha Site');
@@ -61,6 +62,7 @@ async function seedFullDataset(page: Page): Promise<void> {
   await page.click('#ws-add-btn');
   await page.fill('#wf-name', 'Beta Site');
   await page.fill('#wf-domain', 'beta.example');
+  await page.locator('details[data-wm-section="technology"] > summary').click();
   await page.fill('#wf-framework', 'Next.js');
   await page.click('#wm-website-submit-btn');
   await expect(page.locator('#ws-grid')).toContainText('Beta Site');
@@ -171,7 +173,7 @@ test.describe('Data safety: replace-mode import & clear all data', () => {
     const after = await readAllStores(page);
     expect(after.websites.map((w) => w.name).sort()).toEqual(['Alpha Site', 'Beta Site']);
     expect(after.tasks.map((t) => t.title).sort()).toEqual(['Alpha Task', 'General Task']);
-    expect(after.domains.map((d) => d.domainName)).toEqual(['alpha.example']);
+    expect(after.domains.map((d) => d.domainName).sort()).toEqual(['alpha.example', 'beta.example']);
     expect(after.infrastructure.map((i) => i.name)).toEqual(['Beta Hosting']);
     expect(after.repositories.map((r) => r.name)).toEqual(['owner/alpha-repo']);
     expect(after.notes.map((n) => n.title)).toEqual(['Beta Launch Note']);
@@ -180,7 +182,8 @@ test.describe('Data safety: replace-mode import & clear all data', () => {
     const betaId = after.websites.find((w) => w.name === 'Beta Site')!.id;
     expect(after.tasks.find((t) => t.title === 'Alpha Task')!.websiteId).toBe(alphaId);
     expect(after.tasks.find((t) => t.title === 'General Task')!.websiteId).toBeNull();
-    expect(after.domains[0].websiteId).toBe(alphaId);
+    expect(after.domains.find((d) => d.domainName === 'alpha.example')!.websiteId).toBe(alphaId);
+    expect(after.domains.find((d) => d.domainName === 'beta.example')!.websiteId).toBe(betaId);
     expect(after.infrastructure[0].websiteId).toBe(betaId);
     expect(after.repositories[0].websiteId).toBe(alphaId);
     expect(after.notes[0].websiteId).toBe(betaId);
@@ -190,7 +193,7 @@ test.describe('Data safety: replace-mode import & clear all data', () => {
     const afterReload = await readAllStores(page);
     expect(afterReload.websites).toHaveLength(2);
     expect(afterReload.tasks).toHaveLength(2);
-    expect(afterReload.domains).toHaveLength(1);
+    expect(afterReload.domains).toHaveLength(2);
     expect(afterReload.infrastructure).toHaveLength(1);
     expect(afterReload.repositories).toHaveLength(1);
     expect(afterReload.notes).toHaveLength(1);

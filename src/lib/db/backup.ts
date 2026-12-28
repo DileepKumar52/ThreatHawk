@@ -175,10 +175,11 @@ export function validateBackupObject(raw: unknown): BackupValidationResult {
       errors.push(`Invalid domain record at index ${i} (missing id or domainName).`);
       continue;
     }
-    domains.push({
+      domains.push({
       id: item.id,
       domainName: item.domainName.trim(),
       websiteId: normalizeWebsiteRef(item.websiteId),
+      isPrimary: typeof item.isPrimary === 'boolean' ? item.isPrimary : undefined,
       registrar: asStr(item.registrar),
       purchaseDate: asStr(item.purchaseDate),
       renewalDate: asStr(item.renewalDate),
@@ -253,6 +254,15 @@ export function validateBackupObject(raw: unknown): BackupValidationResult {
     if (!isRecord(item) || typeof item.id !== 'string' || !item.id || typeof item.summary !== 'string') {
       continue; // Skip malformed activity entries safely
     }
+    const rawChanges = Array.isArray(item.changes)
+      ? item.changes
+          .filter(
+            (c): c is { field: string; from: string; to: string } =>
+              isRecord(c) && typeof c.field === 'string' && typeof c.from === 'string' && typeof c.to === 'string'
+          )
+          .map((c) => ({ field: c.field, from: c.from, to: c.to }))
+      : undefined;
+
     activities.push({
       id: item.id,
       entityType: asStr(item.entityType, 'website') as ActivityRecord['entityType'],
@@ -260,6 +270,7 @@ export function validateBackupObject(raw: unknown): BackupValidationResult {
       websiteId: normalizeWebsiteRef(item.websiteId),
       action: asStr(item.action, 'updated'),
       summary: item.summary,
+      ...(rawChanges && rawChanges.length > 0 ? { changes: rawChanges } : {}),
       createdAt: asStr(item.createdAt, nowIso()),
     });
   }
