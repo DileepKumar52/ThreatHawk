@@ -27,7 +27,9 @@ const PRIVATE_NOINDEX_ROUTES = [
   '404.html',
 ];
 
-test('Static build outputs public routes with index,follow and unique titles/descriptions', () => {
+const ALL_ROUTES = [...PUBLIC_INDEXABLE_ROUTES.map((r) => r.file), ...PRIVATE_NOINDEX_ROUTES];
+
+test('Public routes have index,follow, unique titles/descriptions, OG, Twitter, canonical, and single H1', () => {
   assert.ok(fs.existsSync(distDir), 'dist/ directory exists');
   assert.ok(!fs.existsSync(path.join(distDir, 'server')), 'dist/server/ must not exist for pure static build');
 
@@ -35,12 +37,11 @@ test('Static build outputs public routes with index,follow and unique titles/des
   const descriptions = new Set();
 
   for (const { file, url } of PUBLIC_INDEXABLE_ROUTES) {
-    const filePath = path.join(distDir, file);
-    assert.ok(fs.existsSync(filePath), `Built public route exists: ${file}`);
-    const html = fs.readFileSync(filePath, 'utf8');
-
+    const html = fs.readFileSync(path.join(distDir, file), 'utf8');
     assert.ok(html.includes('name="robots" content="index, follow"'), `${file} has index, follow`);
     assert.ok(html.includes(`<link rel="canonical" href="${url}">`), `${file} has canonical ${url}`);
+    assert.ok(html.includes('<meta property="og:title"'), `${file} has og:title`);
+    assert.ok(html.includes('<meta name="twitter:card"'), `${file} has twitter:card`);
     assert.ok(!html.includes('ca-pub-'), `${file} has no AdSense ID`);
     assert.ok(!html.includes('G-9595S5GKM8'), `${file} has no GA4 ID`);
     assert.ok(!html.includes('xsgijywudn'), `${file} has no Clarity ID`);
@@ -54,17 +55,49 @@ test('Static build outputs public routes with index,follow and unique titles/des
     assert.ok(!descriptions.has(descMatch[1]), `${file} has a unique description`);
     titles.add(titleMatch[1]);
     descriptions.add(descMatch[1]);
+
+    const h1s = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/gi)].map((m) =>
+      m[1].replace(/<[^>]+>/g, '').trim()
+    );
+    assert.equal(h1s.length, 1, `${file} has exactly one H1`);
+    assert.ok(h1s[0].length > 0, `${file} H1 is non-empty`);
   }
 });
 
-test('Static build keeps all private app routes and 404 strictly noindex, nofollow', () => {
+test('Private routes and 404 remain strictly noindex, nofollow with clean single H1', () => {
   for (const route of PRIVATE_NOINDEX_ROUTES) {
-    const filePath = path.join(distDir, route);
-    assert.ok(fs.existsSync(filePath), `Built private route exists: ${route}`);
-    const html = fs.readFileSync(filePath, 'utf8');
+    const html = fs.readFileSync(path.join(distDir, route), 'utf8');
     assert.ok(html.includes('name="robots" content="noindex, nofollow"'), `${route} has noindex, nofollow`);
     assert.ok(!html.includes('ca-pub-'), `${route} has no AdSense ID`);
     assert.ok(!html.includes('SAFE_BROWSING'), `${route} has no Safe Browsing reference`);
+
+    if (route === '404.html') {
+      assert.ok(!html.includes('rel="canonical"'), '404.html omits canonical tag');
+    }
+
+    const h1s = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/gi)].map((m) =>
+      m[1].replace(/<[^>]+>/g, '').trim()
+    );
+    assert.equal(h1s.length, 1, `${route} has exactly one H1`);
+    assert.ok(h1s[0].length > 0, `${route} H1 is non-empty`);
+  }
+});
+
+test('All internal links resolve with consistent trailing slashes', () => {
+  for (const route of ALL_ROUTES) {
+    const html = fs.readFileSync(path.join(distDir, route), 'utf8');
+    for (const m of html.matchAll(/<a[^>]+href="(\/[^"]*)"/g)) {
+      const raw = m[1];
+      const [href] = raw.split('#')[0].split('?');
+      if (!href) continue;
+      if (href !== '/' && !path.extname(href)) {
+        assert.ok(href.endsWith('/'), `${route} internal link uses trailing slash: ${raw}`);
+      }
+      const candidate = href.endsWith('/')
+        ? path.join(distDir, href, 'index.html')
+        : path.join(distDir, href);
+      assert.ok(fs.existsSync(candidate), `${route} internal link resolves: ${raw}`);
+    }
   }
 });
 
@@ -80,6 +113,7 @@ test('sitemap.xml contains strictly the 5 public canonical HTTPS URLs', () => {
     PUBLIC_INDEXABLE_ROUTES.map((r) => r.url),
     'Sitemap contains strictly the 5 public canonical URLs'
   );
+  assert.equal(new Set(locs).size, locs.length, 'No duplicate sitemap URLs');
 });
 
 test('robots.txt allows public pages/assets, disallows private routes, and links sitemap', () => {
@@ -94,14 +128,12 @@ test('robots.txt allows public pages/assets, disallows private routes, and links
   }
 });
 
-test('Homepage contains SEO title, single H1, FAQ section, and valid JSON-LD structured data', () => {
+test('Homepage contains SEO title, single H1, FAQ section, and valid JSON-LD matching visible FAQ', () => {
   const html = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
   assert.ok(
     html.includes('<title>Website Management Tool for Multiple Websites | Website Manager</title>'),
     'Homepage has exact target SEO title'
   );
-  const h1Matches = html.match(/<h1[\s>]/g) ?? [];
-  assert.equal(h1Matches.length, 1, 'Homepage has exactly one H1');
   assert.ok(html.includes('Manage All Your Websites in One Place'), 'Homepage has expected H1 copy');
   assert.ok(html.includes('Frequently Asked Questions'), 'Homepage has FAQ section');
 
@@ -112,14 +144,21 @@ test('Homepage contains SEO title, single H1, FAQ section, and valid JSON-LD str
   assert.ok(types.includes('WebSite'), 'WebSite JSON-LD present');
   assert.ok(types.includes('SoftwareApplication'), 'SoftwareApplication JSON-LD present');
   assert.ok(types.includes('FAQPage'), 'FAQPage JSON-LD present');
+
   const faqSchema = ldBlocks.find((b) => b['@type'] === 'FAQPage');
   assert.equal(faqSchema.mainEntity.length, 10, 'FAQPage schema has all 10 questions');
+  for (const entry of faqSchema.mainEntity) {
+    assert.ok(html.includes(entry.name), `Visible HTML includes FAQ question: ${entry.name}`);
+  }
 });
 
-test('Static build preserves _headers, CNAME, favicon.svg, and Wrangler Worker config', () => {
+test('Security & caching headers, CNAME, favicon.svg, and Wrangler Worker config are valid', () => {
   const headers = fs.readFileSync(path.join(distDir, '_headers'), 'utf8');
   assert.ok(headers.includes('X-Content-Type-Options: nosniff'), '_headers has nosniff');
   assert.ok(headers.includes('X-Frame-Options: DENY'), '_headers has X-Frame-Options');
+  assert.ok(headers.includes('Referrer-Policy: strict-origin-when-cross-origin'), '_headers has Referrer-Policy');
+  assert.ok(headers.includes('Permissions-Policy:'), '_headers has Permissions-Policy');
+  assert.ok(headers.includes('Cache-Control: public, max-age=31536000, immutable'), '_headers caches /_astro/* immutably');
   assert.ok(fs.existsSync(path.join(distDir, 'CNAME')), 'CNAME exists');
   assert.ok(fs.existsSync(path.join(distDir, 'favicon.svg')), 'favicon.svg exists');
 

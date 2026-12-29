@@ -6,6 +6,7 @@ interface Props {
   description?: string;
   activeNav?: 'overview' | 'websites' | 'tasks' | 'inventory' | 'notes' | 'settings';
   robots?: string;
+  includeCanonical?: boolean;
 }
 
 const {
@@ -13,6 +14,7 @@ const {
   description = 'Website Manager — a local-first personal command center for independent developers managing multiple websites.',
   activeNav = 'overview',
   robots = 'noindex, nofollow',
+  includeCanonical = true,
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://threathawk.net').href;
@@ -60,7 +62,7 @@ const navItems: { id: NonNullable<Props['activeNav']>; href: string; label: stri
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
-    <link rel="canonical" href={canonicalUrl} />
+    {includeCanonical && <link rel="canonical" href={canonicalUrl} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -70,6 +72,9 @@ const navItems: { id: NonNullable<Props['activeNav']>; href: string; label: stri
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:site_name" content="Website Manager" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
     <script is:inline>
       (function () {
         try {

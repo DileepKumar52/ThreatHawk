@@ -11,7 +11,7 @@ import { PRIORITIES, WEBSITE_STATUSES } from '../../types/models';
 
   <div id="wd-loading" class="wm-card p-8 text-center text-sm text-(--color-mute)">Loading website…</div>
   <div id="wd-not-found" hidden class="wm-card p-8 text-center flex flex-col items-center gap-3">
-    <h1 class="text-lg font-semibold m-0">Website not found</h1>
+    <h2 class="text-lg font-semibold m-0">Website not found</h2>
     <p class="text-sm text-(--color-mute) m-0">This website may have been deleted or the URL is missing an ID.</p>
     <a href="/websites/" class="wm-btn wm-btn-primary wm-btn-sm">Go to My Websites</a>
   </div>
@@ -21,7 +21,7 @@ import { PRIORITIES, WEBSITE_STATUSES } from '../../types/models';
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 id="wd-name" class="text-2xl font-semibold tracking-tight m-0 break-words"></h1>
+          <h1 id="wd-name" class="text-2xl font-semibold tracking-tight m-0 break-words">Website Details</h1>
           <span id="wd-status-badge"></span>
         </div>
         <p id="wd-domain" class="text-sm text-(--color-mute) m-0 mt-1"></p>
