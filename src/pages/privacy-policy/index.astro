@@ -1,0 +1,50 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+---
+
+<AppLayout
+  title="Privacy Policy"
+  robots="index, follow"
+  description="How Website Manager stores your data locally in IndexedDB, handles backups, and protects your privacy."
+>
+  <article class="max-w-3xl flex flex-col gap-6">
+    <header>
+      <p class="font-mono text-[11px] font-medium uppercase tracking-[0.04em] text-(--color-mute) m-0 mb-1.5">Legal</p>
+      <h1 class="text-2xl font-semibold tracking-tight m-0">Privacy Policy</h1>
+      <p class="text-sm text-(--color-body) m-0 mt-2 leading-relaxed">
+        Website Manager is designed to keep your workspace data inside your own browser. This page accurately describes how data is stored and handled.
+      </p>
+    </header>
+
+    <section class="wm-card p-5 flex flex-col gap-2.5">
+      <h2 class="text-base font-semibold m-0">1. Local-only data storage</h2>
+      <p class="text-sm text-(--color-body) m-0 leading-relaxed">
+        All websites, tasks, domains, hosting records, repositories, notes, activity logs, and preferences are stored locally in your browser using <strong>IndexedDB</strong>. A small theme cache key is also stored in <code>localStorage</code> solely to prevent a visual flash of the wrong theme before the page loads.
+      </p>
+      <p class="text-sm text-(--color-body) m-0 leading-relaxed">
+        There is <strong>no backend database</strong>, <strong>no user account system</strong>, and <strong>no automatic cloud synchronization</strong>. Your records are never uploaded to a server by this application.
+      </p>
+    </section>
+
+    <section class="wm-card p-5 flex flex-col gap-2.5">
+      <h2 class="text-base font-semibold m-0">2. Analytics and third-party services</h2>
+      <p class="text-sm text-(--color-body) m-0 leading-relaxed">
+        Website Manager does not include advertising networks, analytics trackers, or telemetry scripts. The application requests fonts (Geist and Geist Mono) from Google Fonts when an internet connection is available; standard HTTP request metadata may be handled by Google Fonts according to their policies.
+      </p>
+    </section>
+
+    <section class="wm-card p-5 flex flex-col gap-2.5">
+      <h2 class="text-base font-semibold m-0">3. Backups and data loss</h2>
+      <p class="text-sm text-(--color-body) m-0 leading-relaxed">
+        You can export all workspace records to a JSON file from <strong>Settings</strong> and import that file later to restore or transfer your data. Clearing your browser storage, using a private/incognito session, uninstalling your browser, or losing access to your device can permanently delete your local data unless you have exported a backup.
+      </p>
+    </section>
+
+    <section class="wm-card p-5 flex flex-col gap-2.5">
+      <h2 class="text-base font-semibold m-0">4. Security limitations</h2>
+      <p class="text-sm text-(--color-body) m-0 leading-relaxed">
+        Browser-local IndexedDB storage is <strong>not encrypted</strong> by Website Manager against someone with physical or software access to your computer or browser profile. Do <strong>not</strong> store passwords, API keys, access tokens, or other sensitive credentials in notes or inventory fields.
+      </p>
+    </section>
+  </article>
+</AppLayout>

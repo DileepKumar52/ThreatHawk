@@ -2,12 +2,12 @@
 import AppLayout from '../layouts/AppLayout.astro';
 ---
 
-<AppLayout title="Page not found" description="The requested page could not be found.">
+<AppLayout title="Page not found" robots="noindex, nofollow" description="The requested page could not be found.">
   <div class="wm-card p-8 max-w-lg mx-auto mt-10 text-center flex flex-col items-center gap-3">
-    <p class="text-xs font-semibold uppercase tracking-wider text-(--color-mute) m-0">404</p>
+    <p class="font-mono text-xs font-medium uppercase tracking-[0.06em] text-(--color-mute) m-0">Error 404</p>
     <h1 class="text-xl font-semibold m-0">Page not found</h1>
-    <p class="text-sm text-(--color-body) m-0">
-      The page you requested does not exist in Website Manager.
+    <p class="text-sm text-(--color-body) m-0 leading-relaxed">
+      The page you requested does not exist or may have been moved. Your local workspace data has not been affected.
     </p>
     <div class="flex flex-wrap justify-center gap-2 mt-2">
       <a href="/" class="wm-btn wm-btn-primary">Go to Overview</a>

@@ -1,0 +1,48 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+---
+
+<AppLayout
+  title="About"
+  robots="index, follow"
+  description="Learn what Website Manager is, the problem it solves for solo developers, and how its local-first workspace operates."
+>
+  <article class="max-w-3xl flex flex-col gap-6">
+    <header>
+      <p class="font-mono text-[11px] font-medium uppercase tracking-[0.04em] text-(--color-mute) m-0 mb-1.5">About</p>
+      <h1 class="text-2xl font-semibold tracking-tight m-0">About Website Manager</h1>
+      <p class="text-sm text-(--color-body) m-0 mt-2 leading-relaxed">
+        Website Manager is a lightweight, local-first personal command center built for independent developers who create and maintain multiple websites at the same time.
+      </p>
+    </header>
+
+    <section class="wm-card p-5 flex flex-col gap-2.5">
+      <h2 class="text-base font-semibold m-0">The problem it solves</h2>
+      <p class="text-sm text-(--color-body) m-0 leading-relaxed">
+        When you manage several micro-tools, niche websites, content sites, or micro-SaaS projects, important context gets scattered across spreadsheets, browser bookmarks, notes apps, and git repositories. It quickly becomes hard to remember each site's status, stack, pending tasks, or the single next action needed to move it forward.
+      </p>
+    </section>
+
+    <section class="wm-card p-5 flex flex-col gap-3">
+      <h2 class="text-base font-semibold m-0">Core capabilities</h2>
+      <ul class="m-0 pl-5 text-sm text-(--color-body) space-y-1.5 leading-relaxed">
+        <li><strong>Portfolio &amp; Next Actions:</strong> Track website status, progress, priority, and a clearly visible Next Action for every project.</li>
+        <li><strong>Task Management:</strong> Organize website-specific and general tasks across Today, Upcoming, Overdue, and Completed views.</li>
+        <li><strong>Technical Inventory:</strong> Maintain domains, hosting/deployment records, repositories, and technology stack details linked to each website.</li>
+        <li><strong>Notes &amp; Activity History:</strong> Keep lightweight markdown-style notes and a chronological log of meaningful changes across your portfolio.</li>
+        <li><strong>Local Data Control:</strong> Export and import full JSON backups (merge or replace mode) whenever you want to back up or move your workspace.</li>
+      </ul>
+    </section>
+
+    <section class="wm-card p-5 flex flex-col gap-2.5">
+      <h2 class="text-base font-semibold m-0">Local-first architecture</h2>
+      <p class="text-sm text-(--color-body) m-0 leading-relaxed">
+        Website Manager runs as a pure static web application with no backend server, no user accounts, no analytics, and no automatic cloud sync. All records live directly inside your browser's IndexedDB database.
+      </p>
+      <div class="flex flex-wrap gap-2 pt-1">
+        <a href="/" class="wm-btn wm-btn-primary wm-btn-sm">Open Overview</a>
+        <a href="/privacy-policy/" class="wm-btn wm-btn-secondary wm-btn-sm">Read Privacy Policy</a>
+      </div>
+    </section>
+  </article>
+</AppLayout>

@@ -5,12 +5,14 @@ interface Props {
   title: string;
   description?: string;
   activeNav?: 'overview' | 'websites' | 'tasks' | 'inventory' | 'notes' | 'settings';
+  robots?: string;
 }
 
 const {
   title,
   description = 'Website Manager — a local-first personal command center for independent developers managing multiple websites.',
   activeNav = 'overview',
+  robots = 'noindex, nofollow',
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://threathawk.net').href;
@@ -57,9 +59,12 @@ const navItems: { id: NonNullable<Props['activeNav']>; href: string; label: stri
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="noindex, nofollow" />
+    <meta name="robots" content={robots} />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -80,6 +85,7 @@ const navItems: { id: NonNullable<Props['activeNav']>; href: string; label: stri
         } catch (e) {}
       })();
     </script>
+    <slot name="head" />
   </head>
   <body>
     <a
@@ -94,8 +100,8 @@ const navItems: { id: NonNullable<Props['activeNav']>; href: string; label: stri
 
       <aside id="wm-sidebar" class="wm-sidebar" aria-label="Primary navigation">
         <div class="flex items-center justify-between gap-2 px-4 h-14 border-b border-(--color-border)">
-          <a href="/" class="flex items-center gap-2.5 text-(--color-ink) no-underline font-semibold text-sm">
-            <span class="w-7 h-7 rounded-md bg-(--color-accent) text-white inline-flex items-center justify-center text-xs font-bold tracking-tight">
+          <a href="/" class="flex items-center gap-2.5 text-(--color-ink) no-underline font-semibold text-sm tracking-[-0.02em]">
+            <span class="wm-brand-mark w-7 h-7 inline-flex items-center justify-center text-xs">
               WM
             </span>
             <span>Website Manager</span>
@@ -169,8 +175,8 @@ const navItems: { id: NonNullable<Props['activeNav']>; href: string; label: stri
             <span id="wm-theme-label">Theme</span>
           </button>
 
-          <p class="px-3 pt-1 pb-0.5 text-[11px] text-(--color-mute) m-0">
-            Local-first • Stored in IndexedDB
+          <p class="px-3 pt-1.5 pb-0.5 font-mono text-[10px] uppercase tracking-[0.04em] text-(--color-mute) m-0">
+            Local-first · IndexedDB
           </p>
         </div>
       </aside>
@@ -189,8 +195,8 @@ const navItems: { id: NonNullable<Props['activeNav']>; href: string; label: stri
               <path d="M3 6h18M3 12h18M3 18h18" />
             </svg>
           </button>
-          <a href="/" class="flex items-center gap-2 text-(--color-ink) no-underline font-semibold text-sm">
-            <span class="w-6 h-6 rounded-md bg-(--color-accent) text-white inline-flex items-center justify-center text-[11px] font-bold">
+          <a href="/" class="flex items-center gap-2 text-(--color-ink) no-underline font-semibold text-sm tracking-[-0.02em]">
+            <span class="wm-brand-mark w-6 h-6 inline-flex items-center justify-center text-[11px]">
               WM
             </span>
             <span>Website Manager</span>
@@ -203,9 +209,21 @@ const navItems: { id: NonNullable<Props['activeNav']>; href: string; label: stri
           </a>
         </header>
 
-        <main id="wm-main" class="wm-content">
+        <main id="wm-main" class="wm-content flex-1">
           <slot />
         </main>
+
+        <footer class="border-t border-(--color-border) bg-(--color-surface) mt-auto">
+          <div class="w-full max-w-[1240px] mx-auto px-4 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-(--color-mute)">
+            <span>Website Manager · Local-first browser workspace</span>
+            <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-4">
+              <a href="/about/" class="text-(--color-mute) no-underline hover:text-(--color-ink)">About</a>
+              <a href="/contact/" class="text-(--color-mute) no-underline hover:text-(--color-ink)">Contact</a>
+              <a href="/privacy-policy/" class="text-(--color-mute) no-underline hover:text-(--color-ink)">Privacy Policy</a>
+              <a href="/terms/" class="text-(--color-mute) no-underline hover:text-(--color-ink)">Terms</a>
+            </nav>
+          </div>
+        </footer>
       </div>
     </div>
 

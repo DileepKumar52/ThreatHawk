@@ -20,7 +20,7 @@ function renderWebsiteCard(site: Website): string {
           <a href="/websites/detail/?id=${encodeURIComponent(site.id)}" class="text-sm font-semibold text-(--color-ink) no-underline hover:text-(--color-accent-ink) block truncate">
             ${escapeHtml(site.name)}
           </a>
-          <p class="text-xs text-(--color-mute) m-0 truncate">${escapeHtml(site.primaryDomain || 'No domain yet')}</p>
+          <p class="font-mono text-[11px] text-(--color-mute) m-0 mt-0.5 truncate">${escapeHtml(site.primaryDomain || 'No domain yet')}</p>
         </div>
         ${websiteStatusBadge(site.status)}
       </div>
@@ -37,7 +37,7 @@ function renderWebsiteCard(site: Website): string {
 
       <div class="p-2.5 rounded-md bg-(--color-surface-muted) border border-(--color-border) flex flex-col gap-1.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-semibold uppercase tracking-wide text-(--color-mute)">Next Action</span>
+          <span class="font-mono text-[10px] font-medium uppercase tracking-[0.04em] text-(--color-mute)">Next Action</span>
           <button type="button" class="text-[11px] font-medium text-(--color-accent-ink) bg-transparent border-0 p-0 cursor-pointer hover:underline" data-edit-next-action="${escapeHtml(site.id)}">
             Edit
           </button>

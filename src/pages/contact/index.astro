@@ -1,0 +1,53 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+---
+
+<AppLayout
+  title="Contact"
+  robots="index, follow"
+  description="How to reach the developer of Website Manager to report bugs, ask questions, or suggest improvements."
+>
+  <article class="max-w-3xl flex flex-col gap-6">
+    <header>
+      <p class="font-mono text-[11px] font-medium uppercase tracking-[0.04em] text-(--color-mute) m-0 mb-1.5">Contact</p>
+      <h1 class="text-2xl font-semibold tracking-tight m-0">Contact &amp; Feedback</h1>
+      <p class="text-sm text-(--color-body) m-0 mt-2 leading-relaxed">
+        Website Manager is an independent project maintained by Dileep Kumar. Because the application has no backend or third-party form service, the most direct way to get in touch is through the project's GitHub repository.
+      </p>
+    </header>
+
+    <section class="wm-card p-5 flex flex-col gap-3">
+      <h2 class="text-base font-semibold m-0">Public Repository</h2>
+      <p class="text-sm text-(--color-body) m-0 leading-relaxed">
+        Use GitHub Issues to report bugs, document unexpected behaviour, or propose practical improvements. Please avoid posting sensitive information, private URLs, or personal backup files in public issues.
+      </p>
+      <div class="flex flex-wrap gap-2 pt-1">
+        <a
+          href="https://github.com/DileepKumar52/ThreatHawk/issues"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="wm-btn wm-btn-primary wm-btn-sm"
+        >
+          Open GitHub Issues ↗
+        </a>
+        <a
+          href="https://github.com/DileepKumar52/ThreatHawk"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="wm-btn wm-btn-secondary wm-btn-sm"
+        >
+          View Repository ↗
+        </a>
+      </div>
+    </section>
+
+    <section class="wm-card p-5 flex flex-col gap-2">
+      <h2 class="text-base font-semibold m-0">What helps in a bug report</h2>
+      <ul class="m-0 pl-5 text-sm text-(--color-body) space-y-1.5 leading-relaxed">
+        <li>The page where the issue occurred (e.g., Overview, My Websites, Tasks, Settings).</li>
+        <li>Your browser name and version.</li>
+        <li>Steps to reproduce and any error message displayed on screen.</li>
+      </ul>
+    </section>
+  </article>
+</AppLayout>

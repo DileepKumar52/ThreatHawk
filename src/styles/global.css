@@ -1,71 +1,110 @@
 @import "tailwindcss";
 
 /*
- * Temporary replaceable design tokens for Website Manager.
- * Keep semantic custom properties centralized so DESIGN.md can override them cleanly later.
+ * Website Manager — Geist-inspired Design System (adapted from DESIGN.md)
+ * Clean developer productivity aesthetic: near-black ink, near-white canvas,
+ * crisp neutral borders, restrained blue primary actions, minimal elevation.
  */
 :root {
-  --color-canvas: #f7f8fa;
+  /* Fonts */
+  --font-sans: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Core Geist palette (Light) */
+  --color-canvas: #fafafa;
   --color-surface: #ffffff;
-  --color-surface-muted: #f1f3f6;
-  --color-surface-hover: #eef1f5;
-  --color-border: #e2e5ea;
-  --color-border-strong: #c8ced6;
-  --color-ink: #111827;
-  --color-body: #374151;
-  --color-mute: #6b7280;
-  --color-accent: #2563eb;
-  --color-accent-hover: #1d4ed8;
-  --color-accent-soft: #eff6ff;
-  --color-accent-ink: #1d4ed8;
+  --color-surface-muted: #f2f2f2;
+  --color-surface-hover: #ebebeb;
+
+  /* Refined visible light-theme borders (avoid faint #ebebeb disappearing on white) */
+  --color-border: #d4d4d8;
+  --color-border-subtle: #e4e4e7;
+  --color-border-strong: #b4b4bc;
+  --border-width-surface: 1.5px;
+  --border-width-control: 1.5px;
+
+  /* Ink & Grey text ladder (AA-oriented contrast) */
+  --color-ink: #171717;
+  --color-body: #4d4d4d;
+  --color-mute: #6b6b6b;
+  --color-faint: #a1a1a1;
+
+  /* Primary Blue Action Accent */
+  --color-accent: #0070f3;
+  --color-accent-hover: #0761d1;
+  --color-accent-soft: #e8f1ff;
+  --color-accent-ink: #0058c7;
+
+  /* Semantic Colours */
   --color-success: #15803d;
-  --color-success-soft: #f0fdf4;
-  --color-warning: #b45309;
-  --color-warning-soft: #fffbeb;
-  --color-danger: #b91c1c;
-  --color-danger-hover: #991b1b;
-  --color-danger-soft: #fef2f2;
-  --color-info: #0369a1;
-  --color-info-soft: #f0f9ff;
-  --color-purple: #6d28d9;
-  --color-purple-soft: #f5f3ff;
+  --color-success-soft: #ecfdf3;
+  --color-warning: #a15207;
+  --color-warning-soft: #fff8eb;
+  --color-danger: #c50000;
+  --color-danger-hover: #a30000;
+  --color-danger-soft: #fff0f0;
+  --color-info: #0761d1;
+  --color-info-soft: #e8f1ff;
+  --color-purple: #6b21a8;
+  --color-purple-soft: #f5f0ff;
+
+  /* Shell & Brand Mark */
   --color-sidebar-bg: #ffffff;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.1);
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --sidebar-width: 240px;
+  --color-brand-bg: #171717;
+  --color-brand-ink: #ffffff;
+
+  /* Elevation (DESIGN.md restrained whisper + layered floating) */
+  --shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 2px 2px rgba(0, 0, 0, 0.04), 0 8px 16px -4px rgba(0, 0, 0, 0.09);
+
+  /* Radii (6px compact app controls, 12px cards/modals) */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 12px;
+  --sidebar-width: 244px;
 }
 
 [data-theme="dark"] {
-  --color-canvas: #0b0d12;
-  --color-surface: #12161f;
-  --color-surface-muted: #191e2a;
-  --color-surface-hover: #1e2433;
-  --color-border: #252c3b;
-  --color-border-strong: #374151;
-  --color-ink: #f3f4f6;
-  --color-body: #d1d5db;
-  --color-mute: #9ca3af;
-  --color-accent: #3b82f6;
-  --color-accent-hover: #60a5fa;
-  --color-accent-soft: rgba(59, 130, 246, 0.14);
-  --color-accent-ink: #93c5fd;
+  --color-canvas: #000000;
+  --color-surface: #0a0a0a;
+  --color-surface-muted: #141414;
+  --color-surface-hover: #1c1c1c;
+
+  /* Independently tuned dark-theme borders */
+  --color-border: #2a2a2a;
+  --color-border-subtle: #1f1f1f;
+  --color-border-strong: #3f3f46;
+  --border-width-surface: 1px;
+  --border-width-control: 1px;
+
+  --color-ink: #ededed;
+  --color-body: #b0b0b0;
+  --color-mute: #8a8a8a;
+  --color-faint: #666666;
+
+  --color-accent: #3291ff;
+  --color-accent-hover: #52a3ff;
+  --color-accent-soft: rgba(0, 112, 243, 0.16);
+  --color-accent-ink: #6bb2ff;
+
   --color-success: #4ade80;
   --color-success-soft: rgba(34, 197, 94, 0.14);
   --color-warning: #fbbf24;
-  --color-warning-soft: rgba(245, 158, 11, 0.14);
-  --color-danger: #f87171;
-  --color-danger-hover: #ef4444;
-  --color-danger-soft: rgba(239, 68, 68, 0.14);
-  --color-info: #38bdf8;
-  --color-info-soft: rgba(56, 189, 248, 0.14);
-  --color-purple: #a78bfa;
-  --color-purple-soft: rgba(139, 92, 246, 0.15);
-  --color-sidebar-bg: #0f131b;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --color-warning-soft: rgba(245, 166, 35, 0.15);
+  --color-danger: #ff6166;
+  --color-danger-hover: #ff454a;
+  --color-danger-soft: rgba(238, 0, 0, 0.16);
+  --color-info: #6bb2ff;
+  --color-info-soft: rgba(0, 112, 243, 0.16);
+  --color-purple: #c084fc;
+  --color-purple-soft: rgba(121, 40, 202, 0.22);
+
+  --color-sidebar-bg: #0a0a0a;
+  --color-brand-bg: #ededed;
+  --color-brand-ink: #0a0a0a;
+
+  --shadow-sm: none;
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.5), 0 12px 24px -4px rgba(0, 0, 0, 0.65);
 }
 
 *,
@@ -75,10 +114,11 @@
 }
 
 html {
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-sans);
   background: var(--color-canvas);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body {
@@ -86,12 +126,57 @@ body {
   min-height: 100vh;
   background: var(--color-canvas);
   color: var(--color-ink);
+  font-size: 14px;
+  line-height: 1.5;
   overflow-x: hidden;
+}
+
+code,
+kbd,
+samp,
+pre,
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+h1 {
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+h2 {
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+h3 {
+  letter-spacing: -0.015em;
 }
 
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Brand Mark */
+.wm-brand-mark {
+  background: var(--color-brand-bg);
+  color: var(--color-brand-ink);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.04em;
 }
 
 /* App Shell */
@@ -108,12 +193,12 @@ body {
   bottom: 0;
   width: var(--sidebar-width);
   background: var(--color-sidebar-bg);
-  border-right: 1px solid var(--color-border);
+  border-right: var(--border-width-surface) solid var(--color-border);
   display: flex;
   flex-direction: column;
   z-index: 40;
   transform: translateX(-100%);
-  transition: transform 180ms ease;
+  transition: transform 160ms ease;
 }
 
 .wm-sidebar.is-open {
@@ -123,7 +208,7 @@ body {
 .wm-sidebar-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(0, 0, 0, 0.5);
   z-index: 35;
   display: none;
 }
@@ -150,12 +235,12 @@ body {
   height: 56px;
   padding: 0 1rem;
   background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--border-width-surface) solid var(--color-border);
 }
 
 .wm-content {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 1.25rem 1rem 2.5rem;
   min-width: 0;
@@ -174,7 +259,7 @@ body {
     display: none !important;
   }
   .wm-content {
-    padding: 1.75rem 2rem 3rem;
+    padding: 2rem 2rem 3rem;
   }
 }
 
@@ -183,13 +268,15 @@ body {
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-md);
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--radius-sm);
   font-size: 0.875rem;
   font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--color-body);
   text-decoration: none;
-  transition: background-color 120ms ease, color 120ms ease;
+  border: 1px solid transparent;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
 .wm-nav-link:hover {
@@ -198,67 +285,85 @@ body {
 }
 
 .wm-nav-link[aria-current="page"] {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-ink);
+  background: var(--color-surface-muted);
+  color: var(--color-ink);
+  border-color: var(--color-border);
+  font-weight: 600;
 }
 
 /* Cards & Surfaces */
 .wm-card {
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: var(--border-width-surface) solid var(--color-border);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
 }
 
 .wm-stat-card {
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: 1rem;
+  border: var(--border-width-surface) solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.2rem;
 }
 
 .wm-stat-value {
   font-size: 1.5rem;
   line-height: 1.2;
   font-weight: 600;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   color: var(--color-ink);
 }
 
 .wm-stat-label {
-  font-size: 0.8125rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
   color: var(--color-mute);
 }
 
-/* Buttons */
+/* Buttons (6px square compact app controls per DESIGN.md) */
 .wm-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  padding: 0.45rem 0.875rem;
+  padding: 0 0.875rem;
   min-height: 36px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   font-size: 0.875rem;
   font-weight: 500;
-  line-height: 1.25;
-  border: 1px solid transparent;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  border: var(--border-width-control) solid transparent;
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
   transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 
+@media (max-width: 640px) {
+  .wm-btn {
+    min-height: 40px;
+  }
+  .wm-btn-sm {
+    min-height: 34px;
+  }
+}
+
 .wm-btn:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .wm-btn-sm {
-  padding: 0.3rem 0.625rem;
+  padding: 0 0.625rem;
   min-height: 30px;
   font-size: 0.8125rem;
 }
@@ -266,10 +371,12 @@ body {
 .wm-btn-primary {
   background: var(--color-accent);
   color: #ffffff;
+  border-color: var(--color-accent);
 }
 
 .wm-btn-primary:hover:not(:disabled) {
   background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
 }
 
 .wm-btn-secondary {
@@ -279,7 +386,8 @@ body {
 }
 
 .wm-btn-secondary:hover:not(:disabled) {
-  background: var(--color-surface-hover);
+  background: var(--color-surface-muted);
+  border-color: var(--color-mute);
 }
 
 .wm-btn-ghost {
@@ -295,14 +403,17 @@ body {
 .wm-btn-danger {
   background: var(--color-danger);
   color: #ffffff;
+  border-color: var(--color-danger);
 }
 
 .wm-btn-danger:hover:not(:disabled) {
   background: var(--color-danger-hover);
+  border-color: var(--color-danger-hover);
 }
 
 .wm-btn-icon {
-  padding: 0.375rem;
+  padding: 0;
+  width: 34px;
   min-width: 34px;
   min-height: 34px;
 }
@@ -312,6 +423,7 @@ body {
   display: block;
   font-size: 0.8125rem;
   font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--color-body);
   margin-bottom: 0.3rem;
 }
@@ -322,12 +434,13 @@ body {
   width: 100%;
   background: var(--color-surface);
   color: var(--color-ink);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border: var(--border-width-control) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
   padding: 0.45rem 0.65rem;
   font-size: 0.875rem;
   line-height: 1.4;
   min-height: 36px;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
 .wm-textarea {
@@ -338,7 +451,13 @@ body {
 
 .wm-input::placeholder,
 .wm-textarea::placeholder {
-  color: var(--color-mute);
+  color: var(--color-faint);
+}
+
+.wm-input:hover,
+.wm-select:hover,
+.wm-textarea:hover {
+  border-color: var(--color-mute);
 }
 
 .wm-input:focus,
@@ -346,7 +465,12 @@ body {
 .wm-textarea:focus {
   outline: none;
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 2px var(--color-accent-soft);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-accent);
 }
 
 /* Badges */
@@ -355,20 +479,21 @@ body {
   align-items: center;
   padding: 0.15rem 0.5rem;
   border-radius: 9999px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 500;
   line-height: 1.3;
   white-space: nowrap;
+  border: 1px solid transparent;
 }
 
 .wm-status-live { background: var(--color-success-soft); color: var(--color-success); }
 .wm-status-development { background: var(--color-accent-soft); color: var(--color-accent-ink); }
 .wm-status-testing { background: var(--color-purple-soft); color: var(--color-purple); }
-.wm-status-planning { background: var(--color-surface-muted); color: var(--color-body); }
+.wm-status-planning { background: var(--color-surface-muted); color: var(--color-body); border-color: var(--color-border-subtle); }
 .wm-status-paused { background: var(--color-warning-soft); color: var(--color-warning); }
 .wm-status-archived { background: var(--color-surface-muted); color: var(--color-mute); }
 
-.wm-task-todo { background: var(--color-surface-muted); color: var(--color-body); }
+.wm-task-todo { background: var(--color-surface-muted); color: var(--color-body); border-color: var(--color-border-subtle); }
 .wm-task-in_progress { background: var(--color-info-soft); color: var(--color-info); }
 .wm-task-completed { background: var(--color-success-soft); color: var(--color-success); }
 
@@ -381,7 +506,7 @@ body {
 .wm-tabs {
   display: flex;
   gap: 0.25rem;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--border-width-surface) solid var(--color-border);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -395,10 +520,12 @@ body {
   padding: 0.6rem 0.875rem;
   font-size: 0.875rem;
   font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--color-mute);
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
+  margin-bottom: calc(var(--border-width-surface) * -1);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -408,8 +535,9 @@ body {
 }
 
 .wm-tab[aria-selected="true"] {
-  color: var(--color-accent-ink);
-  border-bottom-color: var(--color-accent);
+  color: var(--color-ink);
+  font-weight: 600;
+  border-bottom-color: var(--color-ink);
 }
 
 /* Dialog / Modal */
@@ -418,8 +546,8 @@ dialog.wm-dialog {
   max-height: calc(100vh - 2rem);
   margin: auto;
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: var(--border-width-surface) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-ink);
   box-shadow: var(--shadow-md);
@@ -431,7 +559,7 @@ dialog.wm-dialog-sm {
 }
 
 dialog.wm-dialog::backdrop {
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(0, 0, 0, 0.55);
 }
 
 .wm-dialog-header {
@@ -439,8 +567,8 @@ dialog.wm-dialog::backdrop {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--color-border);
+  padding: 0.95rem 1.25rem;
+  border-bottom: var(--border-width-surface) solid var(--color-border);
 }
 
 .wm-dialog-body {
@@ -455,7 +583,7 @@ dialog.wm-dialog::backdrop {
   justify-content: flex-end;
   gap: 0.5rem;
   padding: 0.875rem 1.25rem;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width-surface) solid var(--color-border);
   background: var(--color-surface-muted);
 }
 
@@ -473,13 +601,13 @@ dialog.wm-dialog::backdrop {
 
 .wm-toast {
   padding: 0.65rem 0.9rem;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-ink);
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width-control) solid var(--color-border-strong);
   box-shadow: var(--shadow-md);
   font-size: 0.875rem;
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition: opacity 160ms ease, transform 160ms ease;
 }
 
 .wm-toast-success { border-left: 3px solid var(--color-success); }
@@ -502,21 +630,26 @@ dialog.wm-dialog::backdrop {
 .wm-table th {
   text-align: left;
   padding: 0.65rem 0.875rem;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--color-mute);
   background: var(--color-surface-muted);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--border-width-surface) solid var(--color-border);
   white-space: nowrap;
 }
 
 .wm-table td {
   padding: 0.7rem 0.875rem;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border-subtle);
   color: var(--color-body);
   vertical-align: top;
+}
+
+.wm-table tbody tr:hover td {
+  background: var(--color-canvas);
 }
 
 .wm-table tr:last-child td {
@@ -525,9 +658,10 @@ dialog.wm-dialog::backdrop {
 
 .wm-progress-track {
   width: 100%;
-  height: 6px;
+  height: 5px;
   border-radius: 9999px;
   background: var(--color-surface-muted);
+  border: 1px solid var(--color-border-subtle);
   overflow: hidden;
 }
 
@@ -539,8 +673,8 @@ dialog.wm-dialog::backdrop {
 
 /* Collapsible Form Sections */
 details.wm-form-section {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border: var(--border-width-control) solid var(--color-border);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
 }
 
@@ -551,10 +685,11 @@ details.wm-form-section > summary {
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.65rem 0.875rem;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: var(--color-body);
   cursor: pointer;
   user-select: none;
@@ -574,6 +709,7 @@ details.wm-form-section > summary::after {
 
 details.wm-form-section[open] > summary {
   border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
   color: var(--color-ink);
 }
 
@@ -588,14 +724,15 @@ details.wm-form-section[open] > summary::after {
 /* View Toggle (Grid / List) */
 .wm-view-toggle {
   display: inline-flex;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border: var(--border-width-control) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--color-surface);
 }
 
 .wm-view-toggle button {
-  padding: 0.35rem 0.65rem;
+  padding: 0.35rem 0.7rem;
+  min-height: 33px;
   font-size: 0.8125rem;
   font-weight: 500;
   border: none;
@@ -604,7 +741,12 @@ details.wm-form-section[open] > summary::after {
   cursor: pointer;
 }
 
+.wm-view-toggle button + button {
+  border-left: 1px solid var(--color-border);
+}
+
 .wm-view-toggle button[aria-pressed="true"] {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-ink);
+  background: var(--color-surface-muted);
+  color: var(--color-ink);
+  font-weight: 600;
 }

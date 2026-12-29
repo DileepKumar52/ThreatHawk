@@ -1,0 +1,47 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+---
+
+<AppLayout
+  title="Terms of Use"
+  robots="index, follow"
+  description="Terms of use, backup responsibilities, limitations, and disclaimers for Website Manager."
+>
+  <article class="max-w-3xl flex flex-col gap-6">
+    <header>
+      <p class="font-mono text-[11px] font-medium uppercase tracking-[0.04em] text-(--color-mute) m-0 mb-1.5">Legal</p>
+      <h1 class="text-2xl font-semibold tracking-tight m-0">Terms of Use</h1>
+      <p class="text-sm text-(--color-body) m-0 mt-2 leading-relaxed">
+        These concise terms describe the intended use and limitations of Website Manager.
+      </p>
+    </header>
+
+    <section class="wm-card p-5 flex flex-col gap-2.5">
+      <h2 class="text-base font-semibold m-0">1. Intended use</h2>
+      <p class="text-sm text-(--color-body) m-0 leading-relaxed">
+        Website Manager is provided as a personal productivity tool for organizing website projects, tasks, technical metadata, and lightweight documentation locally in your browser.
+      </p>
+    </section>
+
+    <section class="wm-card p-5 flex flex-col gap-2.5">
+      <h2 class="text-base font-semibold m-0">2. Your responsibility for backups</h2>
+      <p class="text-sm text-(--color-body) m-0 leading-relaxed">
+        Because all data is stored locally in your browser with no remote backup service, you are solely responsible for regularly exporting JSON backups from the Settings page and storing them safely.
+      </p>
+    </section>
+
+    <section class="wm-card p-5 flex flex-col gap-2.5">
+      <h2 class="text-base font-semibold m-0">3. No storage of secrets</h2>
+      <p class="text-sm text-(--color-body) m-0 leading-relaxed">
+        Website Manager is not a password manager or secret vault. You agree not to rely on it to store passwords, private keys, API secrets, or regulated personal data.
+      </p>
+    </section>
+
+    <section class="wm-card p-5 flex flex-col gap-2.5">
+      <h2 class="text-base font-semibold m-0">4. Disclaimer</h2>
+      <p class="text-sm text-(--color-body) m-0 leading-relaxed">
+        Website Manager is provided “as is” without warranties of any kind, express or implied. To the fullest extent permitted by applicable law, the author is not liable for any data loss, browser storage issues, missed domain renewals, or damages arising from use of the application.
+      </p>
+    </section>
+  </article>
+</AppLayout>

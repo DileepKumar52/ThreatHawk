@@ -60,4 +60,12 @@ export async function initShell(): Promise<void> {
       showToast('Theme changed locally (could not save preference).', 'error');
     }
   });
+
+  // Lightweight runtime error recovery notice (never alters or clears local data)
+  window.addEventListener('unhandledrejection', (event) => {
+    const msg = event.reason instanceof Error ? event.reason.message : '';
+    if (msg && msg.toLowerCase().includes('indexeddb')) {
+      showToast('Local database access failed. Ensure browser storage is enabled and reload.', 'error');
+    }
+  });
 }
