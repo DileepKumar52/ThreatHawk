@@ -166,3 +166,45 @@ test('Security & caching headers, CNAME, favicon.svg, and Wrangler Worker config
   assert.ok(wrangler.includes('"name": "threathawk"'), 'Worker name preserved');
   assert.ok(wrangler.includes('"directory": "./dist"'), 'Static assets dir points to ./dist');
 });
+
+test('Favicon system assets exist with exact dimensions, valid ICO, SVG, and web manifest', () => {
+  const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+  // SVG
+  const svg = fs.readFileSync(path.join(distDir, 'favicon.svg'), 'utf8');
+  assert.ok(svg.includes('<svg') && svg.includes('viewBox="0 0 64 64"'), 'Valid 64x64 SVG');
+  assert.ok(svg.includes('prefers-color-scheme: dark'), 'SVG supports light/dark themes');
+  assert.ok(!svg.includes('<text'), 'SVG uses pure vector paths, not system text');
+
+  // ICO (16, 32, 48)
+  const ico = fs.readFileSync(path.join(distDir, 'favicon.ico'));
+  assert.equal(ico.readUInt16LE(0), 0, 'ICO reserved = 0');
+  assert.equal(ico.readUInt16LE(2), 1, 'ICO type = 1');
+  const frameCount = ico.readUInt16LE(4);
+  assert.equal(frameCount, 3, 'ICO contains 3 frames (16, 32, 48)');
+  const firstOffset = ico.readUInt32LE(18);
+  assert.deepEqual(ico.subarray(firstOffset, firstOffset + 8), PNG_MAGIC, 'First ICO frame is valid PNG');
+
+  // PNG dimensions
+  const expectedPngs = [
+    { file: 'favicon-16x16.png', w: 16, h: 16 },
+    { file: 'favicon-32x32.png', w: 32, h: 32 },
+    { file: 'apple-touch-icon.png', w: 180, h: 180 },
+    { file: 'android-chrome-192x192.png', w: 192, h: 192 },
+    { file: 'android-chrome-512x512.png', w: 512, h: 512 },
+  ];
+  for (const item of expectedPngs) {
+    const buf = fs.readFileSync(path.join(distDir, item.file));
+    assert.deepEqual(buf.subarray(0, 8), PNG_MAGIC, `${item.file} has PNG signature`);
+    assert.equal(buf.readUInt32BE(16), item.w, `${item.file} width = ${item.w}`);
+    assert.equal(buf.readUInt32BE(20), item.h, `${item.file} height = ${item.h}`);
+  }
+
+  // Manifest
+  const manifest = JSON.parse(fs.readFileSync(path.join(distDir, 'site.webmanifest'), 'utf8'));
+  assert.equal(manifest.name, 'Website Manager');
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length === 2);
+  for (const icon of manifest.icons) {
+    assert.ok(fs.existsSync(path.join(distDir, icon.src.replace(/^\//, ''))), `Manifest icon exists: ${icon.src}`);
+  }
+});
